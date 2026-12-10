@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design Journal</title>
+<meta name="claude:search" content="A system design interview journal: 31 classic design problems grouped by pattern, nine with full write-ups, architecture diagrams you step through request by request, quizzes and a timed spaced-repetition revision drill. Tick off designs, write your own notes for each of the 8 interview steps, and review your attempt history. A calm card layout in light and dark, like a study notebook or a LeetCode-style tracker for system design.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%232456d6%22/%3E%3Cpath d=%22M7 7.5h10M7 7.5l5 9M17 7.5l-5 9%22 stroke=%22white%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Ccircle cx=%227%22 cy=%227.5%22 r=%222.4%22 fill=%22white%22/%3E%3Ccircle cx=%2217%22 cy=%227.5%22 r=%222.4%22 fill=%22white%22/%3E%3Ccircle cx=%2212%22 cy=%2216.5%22 r=%222.4%22 fill=%22white%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2456d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday study tool, a sibling of the DSA journal it is modelled on
+   IDEA an engineer's design notebook: topic cards, write-ups, and a timed whiteboard drill
+   PICTURE each design's architecture drawn as a live diagram you step through, a request token travelling the path
+   COLOUR cool paper ground, blueprint blue for services, teal for data stores, orange for queues
+   TYPE Instrument Sans for text, JetBrains Mono for figures and code
+   LAYOUT 1080px column; progress and due cards side by side, topic cards in two columns; one column below 820px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f9,#0f141c);--surface:light-dark(#fff,#161d28);--sunk:light-dark(#edf0f5,#111823);
+--ink:light-dark(#172033,#e6ebf3);--muted:light-dark(#556078,#9aa6b8);--line:light-dark(#d5dbe6,#2a3444);--edge:light-dark(#97a2b6,#5d6a7f);
+--accent:light-dark(#2456d6,#8eb0ff);--accent-soft:light-dark(#e8effd,#1a2742);--on-accent:light-dark(#fff,#0f141c);
+--teal:light-dark(#0a7f84,#45c4c6);--teal-soft:light-dark(#dff3f3,#12302f);--orange:light-dark(#c25a14,#ff9a57);--orange-soft:light-dark(#fcebdc,#352416);
+--easy:light-dark(#0f8a5f,#4fd19c);--med:light-dark(#9a6a00,#f0b45a);--med-bar:light-dark(#f2c230,#f0b45a);--hard:light-dark(#cf2f55,#ff6a8a);
+--easy-bg:light-dark(#e2f5ec,#16302a);--med-bg:light-dark(#fdf6d8,#33291a);--hard-bg:light-dark(#fbe4ea,#3a1d27);
+--f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);overflow-x:clip}
+a{color:inherit}button,input,textarea,select{font:inherit;color:var(--ink)}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-weight:700;font-size:17px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand svg{flex:none}
+.top nav{display:flex;gap:2px}
+.top nav a{text-decoration:none;padding:8px 11px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px}
+.top nav a.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+.info-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700;font-family:var(--f-mono);cursor:pointer;flex:none;margin-left:4px}
+.info-btn:hover{background:var(--accent-soft)}
+@media (max-width:540px){.brand span{display:none}.top nav a{padding:8px 8px;font-size:13px}}
+</style>
+<header class="top"><div class="top-in">
+  <a class="brand" href="#" aria-label="System Design Journal, home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="var(--accent)"/><path d="M7 7.5h10M7 7.5l5 9M17 7.5l-5 9" stroke="var(--on-accent)" stroke-width="1.6" fill="none"/><circle cx="7" cy="7.5" r="2.4" fill="var(--on-accent)"/><circle cx="17" cy="7.5" r="2.4" fill="var(--on-accent)"/><circle cx="12" cy="16.5" r="2.4" fill="var(--on-accent)"/></svg><span>System Design Journal</span></a>
+  <nav>
+    <a href="#" data-nav="home">Topics</a>
+    <a href="#revise" data-nav="revise">Revise</a>
+    <a href="#history" data-nav="history">History</a>
+  </nav>
+  <button class="info-btn" id="infoBtn" title="Interview toolkit" aria-label="Open the interview toolkit">i</button>
+</div></header>
+
+<style>
+.wrap{max-width:1080px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0;text-wrap:balance}
+h3{font-size:17px;margin:0}
+.muted{color:var(--muted)}
+.label{font-size:13px;color:var(--muted);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--edge)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.due{background:var(--hard-bg);color:var(--hard)}.pill.soon{background:var(--sunk);color:var(--muted)}
+.pill.weak{background:var(--hard);color:var(--surface)}.pill.ok{background:var(--easy-bg);color:var(--easy)}
+.pill.wu{background:var(--accent-soft);color:var(--accent)}
+.diff{font-size:13px;font-weight:700}.diff.Easy{color:var(--easy)}.diff.Medium{color:var(--med)}.diff.Hard{color:var(--hard)}
+.bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.scroll{overflow-x:auto}
+.foot{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot b{color:var(--ink);font-weight:600}
+</style>
+<main id="view" class="wrap"><p class="muted">Loading your journal…</p></main>
+
+<style>
+dialog#info{border:0;border-radius:16px;padding:0;max-width:800px;width:calc(100% - 24px);max-height:88vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog#info::backdrop{background:rgba(10,14,20,.55)}
+.dlg-head{position:sticky;top:0;z-index:1;background:var(--surface);display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-head h2{flex:1}
+.dlg-tabs{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}
+.dlg-body{padding:14px 18px 22px;font-size:15px}
+.dlg-body h3{margin:18px 0 6px;font-size:15px}
+.dlg-body ol{padding-left:22px;margin:0;display:flex;flex-direction:column;gap:10px}
+.dlg-body li b{display:block}
+.dlg-body table{border-collapse:collapse;width:100%;font-size:14px}
+.dlg-body td,.dlg-body th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.dlg-body th{font-size:13px;color:var(--muted)}
+.dlg-body td.n{font-family:var(--f-mono);white-space:nowrap}
+.say{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;min-height:38px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip .c{font-family:var(--f-mono);font-size:11px;background:var(--hard-bg);color:var(--hard);border-radius:99px;padding:0 6px}
+.chip .c.z{background:var(--sunk);color:var(--muted)}
+@media (max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0!important;padding:2px 0!important}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}}
+</style>
+<dialog id="info" aria-labelledby="infoTitle">
+  <div class="dlg-head"><h2 id="infoTitle">Interview toolkit</h2><button class="btn sm" id="infoClose">Close</button></div>
+  <div class="dlg-tabs">
+    <button class="chip" data-itab="nums" aria-pressed="true">Numbers to know</button>
+    <button class="chip" data-itab="steps" aria-pressed="false">The 8 steps</button>
+    <button class="chip" data-itab="play" aria-pressed="false">Scaling playbook</button>
+    <button class="chip" data-itab="blocks" aria-pressed="false">Building blocks</button>
+  </div>
+  <div class="dlg-body">
+    <div data-ipane="nums">
+      <p class="muted" style="margin-top:0">Order-of-magnitude figures for back-of-envelope maths. Real hardware varies; round hard and say “about”.</p>
+      <h3>Latency</h3>
+      <table><tbody>
+        <tr><td>L1 cache reference</td><td class="n">~1 ns</td></tr>
+        <tr><td>Main memory reference</td><td class="n">~100 ns</td></tr>
+        <tr><td>Read 1 MB sequentially from memory</td><td class="n">a few µs</td></tr>
+        <tr><td>Random 4 KB read from SSD</td><td class="n">~20–100 µs</td></tr>
+        <tr><td>Round trip inside one datacenter</td><td class="n">~0.5 ms</td></tr>
+        <tr><td>Read 1 MB sequentially from SSD</td><td class="n">~0.3 ms</td></tr>
+        <tr><td>Hard-disk seek</td><td class="n">~10 ms</td></tr>
+        <tr><td>Round trip US ↔ Europe</td><td class="n">~100–150 ms</td></tr>
+      </tbody></table>
+      <h3>Conversions</h3>
+      <table><tbody>
+        <tr><td>Seconds in a day</td><td class="n">86,400 ≈ 10⁵</td></tr>
+        <tr><td>1M requests a day</td><td class="n">≈ 12 / s</td></tr>
+        <tr><td>100M requests a day</td><td class="n">≈ 1,200 / s</td></tr>
+        <tr><td>Peak traffic</td><td class="n">≈ 2–3× average</td></tr>
+        <tr><td>1M × 1 KB · 1B × 1 KB</td><td class="n">1 GB · 1 TB</td></tr>
+        <tr><td>ASCII char · int64/timestamp · UUID</td><td class="n">1 · 8 · 16 bytes</td></tr>
+      </tbody></table>
+      <h3>One node, roughly</h3>
+      <table><tbody>
+        <tr><td>Web / app server</td><td>1K–10K requests/s, depending on the work per request</td></tr>
+        <tr><td>Postgres / MySQL primary</td><td>thousands of simple writes/s; reads scale with replicas and caches</td></tr>
+        <tr><td>Redis</td><td>~100K ops/s; the data must fit in RAM</td></tr>
+        <tr><td>Kafka broker</td><td>hundreds of MB/s; partitions add parallelism</td></tr>
+        <tr><td>WebSocket server</td><td>tens of thousands to ~100K+ open connections</td></tr>
+        <tr><td>RAM in one server</td><td>64–512 GB (some reach 1–2 TB)</td></tr>
+      </tbody></table>
+    </div>
+    <div data-ipane="steps" hidden>
+      <p class="muted" style="margin-top:0">A 45-minute round, said out loud. You drive; the interviewer steers the deep dive.</p>
+      <ol>
+        <li><b>Requirements (3–5 min)</b>Pin down the 3–5 core features and say what you're leaving out. Who uses it, and what matters most to them?</li>
+        <li><b>Non-functional requirements (2–3 min)</b>Scale (users, data), latency target, availability vs consistency, durability. These shape the design more than the features do.</li>
+        <li><b>Estimates (2–3 min)</b>Average and peak QPS, storage per year, bandwidth, read:write ratio. Only the order of magnitude matters.</li>
+        <li><b>API (3–5 min)</b>The few endpoints or events behind the core features: inputs, outputs, pagination, idempotency keys.</li>
+        <li><b>Data model (3–5 min)</b>Main entities, their keys, and which store fits each access pattern. Say why SQL or NoSQL.</li>
+        <li><b>High-level design (8–10 min)</b>Boxes and arrows for the core flows. Walk one request end to end. Simple first, then scale it.</li>
+        <li><b>Deep dives (10–15 min)</b>The hardest one or two parts: the hot path, consistency, failure handling. Compare two options, pick one, justify it.</li>
+        <li><b>Wrap-up (2–3 min)</b>Bottlenecks and single points of failure, what breaks at 10×, what you'd monitor and alert on, one extension.</li>
+      </ol>
+      <p class="say">State assumptions, put numbers on things, and name the trade-off every time you choose a component. Interviewers grade the reasoning, not the box count.</p>
+    </div>
+    <div data-ipane="play" hidden>
+      <p class="muted" style="margin-top:0">Stuck, or the interviewer says “now make it 10× bigger”? Match what you see to what you reach for.</p>
+      <table class="stack"><thead><tr><th>You see</th><th>Reach for</th></tr></thead><tbody>
+        <tr><td data-l="You see">Read-heavy, the same items over and over</td><td data-l="Reach for">Cache-aside (Redis), CDN for static content, read replicas</td></tr>
+        <tr><td data-l="You see">Writes overwhelm one database</td><td data-l="Reach for">Shard by a key that spreads load; LSM stores (Cassandra); queue and batch writes</td></tr>
+        <tr><td data-l="You see">Spiky traffic, slow downstream work</td><td data-l="Reach for">A queue between them, workers that autoscale on depth, rate limits, backpressure</td></tr>
+        <tr><td data-l="You see">Users all over the world</td><td data-l="Reach for">CDN and edge caching, regional deployments, geo-replicated data</td></tr>
+        <tr><td data-l="You see">One hot key or celebrity account</td><td data-l="Reach for">Replicate or salt the key, request coalescing, hybrid fan-out</td></tr>
+        <tr><td data-l="You see">A component might die</td><td data-l="Reach for">Replicas with failover, health checks, retries with backoff and jitter, idempotency keys</td></tr>
+        <tr><td data-l="You see">Must never double-charge or double-book</td><td data-l="Reach for">ACID transactions, conditional updates, unique constraints, idempotency keys, sagas</td></tr>
+        <tr><td data-l="You see">Updates must appear instantly</td><td data-l="Reach for">WebSockets or SSE, a connection registry, pub/sub between servers</td></tr>
+        <tr><td data-l="You see">Text search or “near me”</td><td data-l="Reach for">Inverted index (Elasticsearch); geohash or quadtree</td></tr>
+        <tr><td data-l="You see">Counting a firehose of events</td><td data-l="Reach for">Kafka + stream windows (Flink), pre-aggregation, sketches (HyperLogLog, count-min)</td></tr>
+      </tbody></table>
+      <p class="say"><b>Still stuck?</b> Say: “Let me start with one server and one database, and find what breaks first.” Then fix the first bottleneck with the table above, and the next.</p>
+    </div>
+    <div data-ipane="blocks" hidden>
+      <table class="stack"><thead><tr><th>Block</th><th>Use it for</th><th>Watch out for</th></tr></thead><tbody>
+        <tr><td data-l="Block"><b>Load balancer</b> (L4 / L7)</td><td data-l="Use it for">Spreading traffic, health checks, TLS termination</td><td data-l="Watch out for">Sticky sessions hide state; run it redundantly</td></tr>
+        <tr><td data-l="Block"><b>API gateway</b></td><td data-l="Use it for">Auth, rate limits, routing at the edge</td><td data-l="Watch out for">An extra hop; keep business logic out of it</td></tr>
+        <tr><td data-l="Block"><b>CDN</b></td><td data-l="Use it for">Static files, media, cacheable GETs near users</td><td data-l="Watch out for">Purges take time; personal content doesn't cache</td></tr>
+        <tr><td data-l="Block"><b>Cache</b> (Redis, Memcached)</td><td data-l="Use it for">Hot reads, sessions, counters, leaderboards</td><td data-l="Watch out for">Stale data, stampedes on expiry, hot keys</td></tr>
+        <tr><td data-l="Block"><b>SQL database</b></td><td data-l="Use it for">Transactions, joins, constraints, strong consistency</td><td data-l="Watch out for">One write primary; shard when it outgrows a node</td></tr>
+        <tr><td data-l="Block"><b>Wide-column / key-value</b> (Cassandra, DynamoDB)</td><td data-l="Use it for">Huge write volumes, access by key or key range</td><td data-l="Watch out for">Design tables around queries; few joins or transactions</td></tr>
+        <tr><td data-l="Block"><b>Object storage</b> (S3)</td><td data-l="Use it for">Files, images, video, backups, a data lake</td><td data-l="Watch out for">Higher latency; not for small hot records</td></tr>
+        <tr><td data-l="Block"><b>Message queue</b> (SQS, RabbitMQ)</td><td data-l="Use it for">Background jobs, smoothing spikes, decoupling</td><td data-l="Watch out for">At-least-once delivery: make consumers idempotent</td></tr>
+        <tr><td data-l="Block"><b>Log / stream</b> (Kafka)</td><td data-l="Use it for">Event fan-out, replay, stream processing</td><td data-l="Watch out for">Order holds only within a partition; hot partitions</td></tr>
+        <tr><td data-l="Block"><b>Search index</b> (Elasticsearch)</td><td data-l="Use it for">Full-text search, filters, ranking</td><td data-l="Watch out for">Near real time; never the source of truth</td></tr>
+        <tr><td data-l="Block"><b>Consistent hashing</b></td><td data-l="Use it for">Placing keys on nodes with little reshuffling</td><td data-l="Watch out for">Use virtual nodes to even out load</td></tr>
+        <tr><td data-l="Block"><b>Replication &amp; quorums</b></td><td data-l="Use it for">Availability, read scaling, durability</td><td data-l="Watch out for">Replica lag; need R + W &gt; N to read your writes</td></tr>
+      </tbody></table>
+      <p class="say"><b>CAP in one line:</b> when the network splits, each part of your system either refuses (consistent) or answers with possibly stale data (available). Say which each part picks, and why.</p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:var(--f-mono);font-size:clamp(36px,6vw,46px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:17px;color:var(--muted);font-weight:600}
+.split{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px}
+.split b{font-family:var(--f-mono);color:var(--ink)}
+.due-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.next{display:flex;flex-direction:column;gap:10px}
+.next-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 220px;max-width:340px;font-size:16px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:820px){.cats{grid-template-columns:minmax(0,1fr)}}
+details.cat{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details.cat summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+details.cat summary::-webkit-details-marker{display:none}
+.cat-head{display:flex;align-items:center;gap:10px}
+.cat-head h3{flex:1}
+.cat-count{font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{transition:transform .2s;color:var(--muted)}details[open] .chev{transform:rotate(90deg)}
+.spot{font-size:14px;color:var(--muted)}
+.tool{font-size:14px;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted)}
+.cat.weak{border-color:var(--hard)}
+.plist{list-style:none;margin:0;padding:4px 8px 10px;border-top:1px solid var(--line)}
+.plist li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center}
+.plist a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 8px 8px 2px;min-height:44px;border-radius:8px;text-decoration:none}
+.plist a:hover{background:var(--sunk)}
+.plist a.last{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;gap:6px;align-items:center}
+.plist li.todo .t{color:var(--muted)}
+.tick{width:40px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.tick i{width:16px;height:16px;border-radius:50%;border:2px solid var(--edge);display:block;transition:transform .1s}
+.tick:hover i{border-color:var(--easy);transform:scale(1.15)}
+.tick[aria-pressed="true"] i{background:var(--easy);border-color:var(--easy)}
+@media (max-width:420px){.meta .pill.wu{display:none}}
+</style>
+
+<style>
+/* problem page */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;padding:8px 16px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:44px}
+.crumb .arr{font-size:20px;line-height:1;color:var(--accent)}
+.crumb:hover{border-color:var(--accent);background:var(--accent-soft)}
+.done-btn{background:var(--easy-bg);border-color:var(--easy);color:var(--easy)}
+.ptitle{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brief{font-size:18px;margin:0;max-width:70ch}
+.key{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:12px 16px;font-size:16px}
+.key b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.revbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.logform{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-top:12px;border-top:1px solid var(--line)}
+.logform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.logform input,.logform select{font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:42px}
+.logform .mmss{display:flex;align-items:center;gap:6px;font-weight:400}
+.logform input[type=number]{width:72px}
+.sec{display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 2px 0 var(--line)}
+.tab:hover{border-color:var(--edge)}
+.tab .n{font-weight:700}.tab .c{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab .star{color:var(--easy);font-size:12px;font-weight:700}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 2px 0 var(--accent)}
+.appr{display:flex;flex-direction:column;gap:12px}
+.cx{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cxv{font-family:var(--f-mono);font-weight:700;background:var(--sunk);border-radius:8px;padding:4px 10px;font-size:14px}
+.ibtn{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--edge);background:var(--surface);color:var(--muted);font-family:var(--f-mono);font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.ibtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.why{font-size:15px;background:var(--sunk);border-radius:10px;padding:10px 12px}
+.warn{font-size:15px;background:var(--med-bg);border-radius:10px;padding:10px 12px;border-left:4px solid var(--med)}
+.weakspot{font-size:15px;background:var(--hard-bg);border-radius:10px;padding:10px 12px;border-left:4px solid var(--hard)}
+</style>
+
+<style>
+/* diagram stepper */
+.dia{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;min-height:120px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:var(--f-body);font-size:14px;fill:var(--ink);font-weight:600}
+.fig text.sub{font-size:13px;font-weight:500;fill:var(--muted)}
+.fig .ed{fill:none;stroke:var(--edge);stroke-width:1.5}
+.fig .ed.on{stroke:var(--accent);stroke-width:2.5}
+.fig .nd{stroke-width:1.5;transition:opacity .25s}
+.fig .nd.dim{opacity:.42}
+.fig .k-c .nb{fill:var(--surface);stroke:var(--edge)}
+.fig .k-s .nb{fill:var(--accent-soft);stroke:var(--accent)}
+.fig .k-d .nb{fill:var(--teal-soft);stroke:var(--teal)}.fig .k-d .nl{fill:none;stroke:var(--teal)}
+.fig .k-q .nb{fill:var(--orange-soft);stroke:var(--orange)}.fig .k-q .nl{fill:none;stroke:var(--orange)}
+.fig .k-x .nb{fill:var(--surface);stroke:var(--edge);stroke-dasharray:5 4}
+.fig .hot .nb{stroke-width:2.6}
+.fig .tok{fill:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:12px;border-radius:3px;border:1.5px solid;display:inline-block}
+.flowbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flowbar .stepno{font-size:14px;color:var(--muted);font-weight:600;margin-right:auto}
+.flow{margin:0;padding:0;list-style:none;counter-reset:f;display:flex;flex-direction:column;gap:4px}
+.flow li{counter-increment:f}
+.flow button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:9px;padding:8px 10px;cursor:pointer;font-size:15px;color:var(--muted)}
+.flow button::before{content:counter(f);font-family:var(--f-mono);font-weight:700;font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted)}
+.flow button:hover{background:var(--surface)}
+.flow button.on{background:var(--surface);border-color:var(--accent);color:var(--ink)}
+.flow button.on::before{background:var(--accent);color:var(--on-accent)}
+</style>
+
+<style>
+/* 8 steps, quiz, notes */
+.stepnav{display:flex;flex-wrap:wrap;gap:6px}
+.stepnav a{font-size:13px;text-decoration:none;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
+.stepnav a:hover{border-color:var(--accent)}
+.md{max-width:80ch}
+.md h3{font-size:17px;margin:24px 0 8px;padding-top:14px;border-top:1px solid var(--line);scroll-margin-top:80px;display:flex;gap:10px;align-items:baseline}
+.md h3 span{font-family:var(--f-mono);font-size:13px;color:var(--accent)}
+.md section:first-of-type h3{margin-top:0;border-top:0;padding-top:0}
+.md p,.md ul{margin:8px 0}.md li{margin:4px 0}
+.md table{border-collapse:collapse;font-size:14px;margin:8px 0;width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.md table.kv th{width:30%;font-weight:600;color:var(--muted)}
+.md thead th{font-size:13px;color:var(--muted)}
+.md td.f{font-family:var(--f-mono);font-size:13px}
+.codebox{position:relative}
+.codebox pre{margin:0;background:var(--sunk);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:13px;line-height:1.7}
+.codebox .copy{position:absolute;top:8px;right:8px}
+dl.deep{margin:0;display:flex;flex-direction:column;gap:12px}
+dl.deep dt{font-weight:700}dl.deep dd{margin:2px 0 0}
+.quiz{display:flex;flex-direction:column;gap:16px}
+.qq{display:flex;flex-direction:column;gap:6px}
+.qq p{margin:0;font-weight:600}
+.opt{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:9px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.opt:hover{border-color:var(--edge)}
+.opt.right{border-color:var(--easy);background:var(--easy-bg)}.opt.wrong{border-color:var(--hard);background:var(--hard-bg)}
+.focus{margin:0;padding-left:20px}.focus li{margin:4px 0}
+.notegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.notegrid{grid-template-columns:minmax(0,1fr)}}
+.notegrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.notegrid label.full{grid-column:1/-1}
+.notegrid textarea{font-size:16px;line-height:1.5;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);font-weight:400}
+.notegrid textarea:focus{border-color:var(--accent)}
+.saved{font-size:13px;color:var(--easy);font-weight:600;min-height:1em}
+.pnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+
+<style>
+/* revise + history */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.session{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.session{grid-template-columns:minmax(0,1fr)}}
+.timer{font-family:var(--f-mono);font-size:clamp(48px,9vw,64px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer small{font-size:18px;color:var(--muted);font-weight:600;letter-spacing:0}
+.timer.over{color:var(--hard)}
+.tbar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--teal);transition:width .9s linear}
+.timer.over + .tbar i{background:var(--hard)}
+.checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:15px}
+.checklist label:hover{background:var(--sunk)}
+.checklist input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.checklist input:checked + span{color:var(--muted);text-decoration:line-through}
+.checklist .prompt{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.rate{grid-template-columns:minmax(0,1fr)}}
+.rate button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px}
+.rate button span{font-size:13px;color:var(--muted)}
+.rate .r-fast:hover{border-color:var(--easy)}.rate .r-slow:hover{border-color:var(--med)}.rate .r-fail:hover{border-color:var(--hard)}
+table.log{border-collapse:collapse;width:100%;font-size:14px}
+table.log th,table.log td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.log th{font-size:13px;color:var(--muted)}
+table.log td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+table.log th.n{text-align:right}
+#revLog{flex-basis:auto}
+.hero .card:first-child{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.stats b{font-family:var(--f-mono);color:var(--ink);font-size:15px}
+textarea.io{width:100%;min-height:120px;font-family:var(--f-mono);font-size:13px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px}
+</style>
+<footer class="foot"><span id="syncNote">Progress saves in this browser.</span><span>Write-ups use rough, rounded industry figures: treat every number as “about”.</span></footer>
+
+<script>
+{
+/* ================= content ================= */
+const INTERVALS=[1,3,7,14,30,60],CAP=4,LIMIT={Easy:30,Medium:45,Hard:60},LS="sd-journal-v1";
+const STEPS=[["Requirements","Core features in scope; say what's out"],["Non-functional","Scale, latency, availability vs consistency"],["Estimates","QPS, storage, bandwidth, read:write"],["API","The main endpoints or events"],["Data model","Entities, keys, and which store"],["High-level design","Boxes and arrows; walk one request"],["Deep dives","The one or two hard parts, in depth"],["Wrap-up","Bottlenecks, failures, what you'd monitor"]];
+
+const TOPICS=[
+{s:"read-heavy",n:"Read-heavy & caching",spot:"Reads far outnumber writes, and the same few items are fetched again and again.",tool:"Cache-aside in Redis, a CDN for static bytes, read replicas behind the database.",p:[["url-shortener","URL Shortener","Easy"],["pastebin","Pastebin","Easy"],["distributed-cache","Distributed Cache","Medium"],["cdn","Content Delivery Network","Hard"]]},
+{s:"building-blocks",n:"Core building blocks",spot:"The thing you're designing is infrastructure other services call: a limiter, an ID source, a store, a queue.",tool:"Consistent hashing, replication with quorums, atomic operations, and a clear story for when a node dies.",p:[["rate-limiter","Rate Limiter","Medium"],["unique-id-generator","Unique ID Generator","Easy"],["key-value-store","Key-Value Store","Hard"],["message-queue","Distributed Message Queue","Hard"]]},
+{s:"feeds",n:"Feeds & fan-out",spot:"One write has to reach many readers: followers, subscribers, group members.",tool:"Fan-out on write into per-user lists; pull at read time for accounts with huge followings (hybrid).",p:[["news-feed","News Feed","Medium"],["instagram","Photo Sharing (Instagram)","Medium"],["notification-system","Notification System","Medium"]]},
+{s:"real-time",n:"Real-time & messaging",spot:"People must see changes within a second without refreshing: chat, presence, live comments, co-editing.",tool:"Persistent WebSocket or SSE connections, a registry of who is connected where, and pub/sub between servers.",p:[["chat-app","Chat App (WhatsApp)","Hard"],["live-comments","Live Comments","Medium"],["collaborative-editor","Collaborative Editor (Google Docs)","Hard"]]},
+{s:"geo",n:"Location & maps",spot:"“Near me”, maps, routes, or things whose position changes every few seconds.",tool:"A geohash or quadtree index; live positions kept in memory (Redis GEO), not in the main database.",p:[["proximity-service","Proximity Service (Yelp)","Medium"],["ride-hailing","Ride-Hailing (Uber)","Hard"],["google-maps","Maps & Navigation (Google Maps)","Hard"]]},
+{s:"search",n:"Search & discovery",spot:"Find matching text across many documents, rank results, or finish a prefix as the user types.",tool:"An inverted index or trie built offline and served from memory, refreshed in batches.",p:[["search-autocomplete","Search Autocomplete","Medium"],["web-crawler","Web Crawler","Medium"],["post-search","Post Search","Hard"]]},
+{s:"media",n:"Media & file storage",spot:"Large binary files: upload, store, transcode, stream or sync them.",tool:"Object storage + CDN, pre-signed URLs, chunked uploads, async processing queues; metadata in a database.",p:[["video-streaming","Video Streaming (YouTube)","Hard"],["file-sync","File Sync (Dropbox)","Hard"],["music-streaming","Music Streaming (Spotify)","Medium"]]},
+{s:"transactions",n:"Transactions & consistency",spot:"Money, seats or stock: doing it twice, or two people getting the same thing, is a bug.",tool:"An ACID database, idempotency keys, conditional updates or row locks, and holds that expire.",p:[["ticket-booking","Ticket Booking (Ticketmaster)","Hard"],["payment-system","Payment System","Hard"],["hotel-reservation","Hotel Reservation","Medium"],["online-auction","Online Auction (eBay)","Medium"]]},
+{s:"pipelines",n:"Async & data pipelines",spot:"Heavy or delayed work, counting huge event streams, or jobs that must run on a schedule.",tool:"Queue + workers, stream processing in time windows (Kafka + Flink), batch jobs for history; at-least-once with idempotent writes.",p:[["top-k","Top-K & Leaderboard","Medium"],["ad-click-aggregator","Ad Click Aggregator","Hard"],["job-scheduler","Distributed Job Scheduler","Hard"],["metrics-monitoring","Metrics & Monitoring","Hard"]]}
+];
+
+const BRIEF={
+"url-shortener":["Turn a long URL into a short link like sho.rt/x7Kp2aQ, and redirect anyone who opens it.",["Generating short codes that never collide","Fast redirects at a 100:1 read/write ratio","Custom aliases and expiry"]],
+"pastebin":["Users paste text and get a link to share it; pastes can expire.",["Text in object storage, metadata in a database","Unique keys (the URL-shortener trick again)","Expiry and cleanup of old pastes"]],
+"distributed-cache":["A Redis- or Memcached-like cache spread over many nodes, with get, set and TTL.",["Consistent hashing to place keys","Eviction (LRU) and TTLs","Hot keys and node failures"]],
+"cdn":["Serve static files and media from edge servers close to users worldwide.",["Routing users to the nearest edge (DNS, anycast)","Cache hierarchy and an origin shield","Invalidation and purges"]],
+"rate-limiter":["Limit how many requests each client can make, say 100 a minute per API key, across a fleet of servers.",["Which algorithm: token bucket or sliding window","Sharing counts across servers atomically","What happens when the limiter itself is down"]],
+"unique-id-generator":["Generate unique, roughly time-ordered 64-bit IDs on many servers without coordinating on each one.",["Snowflake layout: timestamp + machine + sequence","Clocks that drift or jump backwards","Why not UUIDv4 or a database auto-increment"]],
+"key-value-store":["A Dynamo-style store: put and get by key, partitioned and replicated across many nodes.",["Consistent hashing with virtual nodes","Quorum reads and writes (N, R, W)","Conflicts and repair: vector clocks, hinted handoff, Merkle trees"]],
+"message-queue":["A Kafka-like system: producers append messages; consumers read at their own pace.",["Partitioned, append-only logs","Replication and leader election","Consumer groups, offsets and delivery guarantees"]],
+"news-feed":["Show each user a feed of recent posts from the people they follow, newest first.",["Fan-out on write vs on read","Celebrities with millions of followers","Pagination that never skips or repeats a post"]],
+"instagram":["Users post photos, follow each other and scroll a feed of photos.",["Photo upload to object storage behind a CDN","Feed generation (see News Feed)","Like and comment counts at scale"]],
+"notification-system":["Send push, SMS and email notifications for many services, reliably and without spamming anyone.",["A queue per channel and third-party providers","User preferences, rate limits and dedupe","Retries and templates"]],
+"chat-app":["1:1 and group messaging with delivery receipts, online status, and messages that reach offline users when they reconnect.",["Routing a message to the server that holds the recipient's connection","Ordering, with no lost messages","Offline delivery and several devices per user"]],
+"live-comments":["Viewers of a live stream see each other's comments within a couple of seconds.",["Fanning out to millions watching one stream","SSE or WebSocket servers subscribed by stream ID","Pub/sub routing between servers"]],
+"collaborative-editor":["Many people edit the same document at once and see each other's changes live.",["Operational transformation vs CRDTs","One document server per active doc","Cursors, presence and offline edits"]],
+"proximity-service":["Find businesses near a location, filtered by type and rating.",["A geohash or quadtree index","Read-heavy, slow-changing data: replicas and caches","Ranking by distance and rating"]],
+"ride-hailing":["Riders request a ride; the system finds a nearby free driver, matches them, and tracks the trip live.",["Taking in millions of driver location pings","Finding nearby drivers fast","Never giving one driver to two riders"]],
+"google-maps":["Show map tiles, find routes and give arrival times that reflect live traffic.",["Pre-rendered map tiles served from a CDN","Graph routing with precomputation (contraction hierarchies)","Live traffic from location streams"]],
+"search-autocomplete":["As the user types, suggest the five most popular searches that start with what they've typed.",["Top-k for a prefix in a few milliseconds","Updating popularity without live rebuilds","Cutting the request flood from keystrokes"]],
+"web-crawler":["Crawl billions of web pages politely to feed a search index.",["A URL frontier with priorities and per-host politeness","Dedupe of URLs and content (Bloom filters, hashes)","robots.txt, DNS caching and crawler traps"]],
+"post-search":["Search billions of social posts by keyword, sorted by recency or likes.",["An inverted index, sharded by term or by document","Indexing new posts in near real time","Ranking and merging results from many shards"]],
+"video-streaming":["Creators upload videos; viewers anywhere stream them smoothly on any device and connection.",["Uploading multi-GB files reliably","Transcoding into many resolutions","Adaptive-bitrate streaming from a CDN"]],
+"file-sync":["Users upload files, which sync across all their devices and can be shared.",["Chunking and content hashes for dedupe and delta sync","A metadata database apart from block storage","Change notifications and conflict copies"]],
+"music-streaming":["Stream songs on demand, build playlists and search the catalogue.",["Audio files in object storage behind a CDN","Catalogue metadata and search","Play counts, and caching popular tracks"]],
+"ticket-booking":["Users browse events, pick seats and buy tickets; big on-sales draw millions at once.",["Never selling one seat twice","Holding a seat while the buyer pays","Surviving the on-sale traffic spike"]],
+"payment-system":["Take payments for orders through card networks, with a ledger that always balances.",["An idempotency key on every call","A double-entry ledger","Reconciling with the payment provider"]],
+"hotel-reservation":["Search hotels, check room availability by date, and book without overbooking.",["Inventory per room type per night","Concurrency control on bookings","Idempotent reservations"]],
+"online-auction":["Sellers list items; buyers bid until a deadline; the highest bid wins.",["Correct highest-bid updates under contention","Live bid updates to watchers","Closing auctions exactly on time"]],
+"top-k":["Show the top players or most-viewed items right now, and each player's own rank.",["Redis sorted sets for exact ranks","Approximate top-k at huge scale (count-min sketch)","Windows: today, this week, all time"]],
+"ad-click-aggregator":["Record every ad click, send the user on to the advertiser, and give advertisers clicks per ad per minute in near real time.",["Taking 10K+ clicks a second without losing any","Counting each click exactly once","Fast queries over time ranges"]],
+"job-scheduler":["Run millions of jobs at set times or on cron schedules, retrying failures.",["Jobs stored by next run time, polled in time buckets","Workers claiming jobs without double runs (leases)","Retries with backoff; at-least-once execution"]],
+"metrics-monitoring":["Collect metrics from thousands of servers, chart them, and fire alerts.",["Time-series storage, downsampling and retention","Push vs pull collection","Alert rules evaluated on streams"]]
+};
+
+/* write-ups. ap = designs (simple → scaled); g = diagram: n [id,label,sub,kind,col,row], e edges "a>b" / "a<>b" / "a>b~curve", s steps [path,text] */
+const W={
+"url-shortener":{
+key:"It's a huge, read-heavy key → value lookup. Hand each server blocks of unique IDs and base62-encode them: 7 characters give 62⁷ ≈ 3.5 trillion codes, with no collision checks. Serve redirects from a cache; the database is touched only on a miss.",
+fr:["Create a short URL for a long one, with an optional custom alias and expiry date","Redirect anyone who opens the short URL to the original"],
+out:"analytics dashboards, user accounts, editing links.",
+nfr:["Redirects in under ~50 ms, served before anything else","Highly available reads: a dead link breaks every page that embeds it","Links last for years (durable); codes hard to guess if links should stay private"],
+est:[["New links","100M / month ≈ 40/s (peak ~100/s)"],["Redirects","100:1 read ratio ≈ 4K/s (peak ~10K/s)"],["Storage","100M × 12 × 5 years = 6B links × ~500 B ≈ 3 TB"],["Code length","62⁷ ≈ 3.5 × 10¹² ≫ 6 × 10⁹, so 7 characters leave lots of headroom"],["Cache","Popularity is very skewed: the hot set is a few GB, one Redis node"]],
+api:["POST /v1/urls   {long_url, alias?, expires_at?}  → 201 {short_url}","GET  /{code}                                   → 302 Location: <long_url>","DELETE /v1/urls/{code}                          → 204"],
+data:[["urls","`code` (PK) · long_url · created_at · expires_at","Postgres, or DynamoDB: one lookup by primary key"],["id_blocks","service_id · next_block_start","The counter service: a DB sequence or ZooKeeper"]],
+hld:"A load balancer in front of stateless app servers. Creates take the next ID from the server's pre-fetched block and write code → URL. Redirects check Redis first and fall back to the database, filling the cache on the way back.",
+deep:[["301 or 302?","A 301 is permanent: browsers cache it, so later clicks never reach you, which saves load but loses click counts. A 302 brings every click back. Most shorteners use 302 so they can count."],["Custom aliases","Insert with a unique constraint (`INSERT … ON CONFLICT DO NOTHING`); a taken alias returns 409. A generated code that clashes with an alias just takes the next ID."],["Expiry","Store expires_at, check it on read, and let a background job delete expired rows. Cache TTL never outlives the link."],["Guessable codes","Sequential IDs give sequential codes. Scramble the ID with a reversible mix (e.g. a small Feistel network) before base62 so neighbours don't look related."],["Counting clicks without slowing redirects","Fire an event to Kafka on each redirect and aggregate it elsewhere. The redirect never waits on analytics."]],
+wrap:["At 10×: add app servers (stateless) and Redis replicas; shard the URL table by code hash","Monitor: redirect p99, cache hit rate, ID-block refill rate, 404 rate","Single points of failure: counter service (run 3 nodes), primary DB (replica + failover)"],
+ap:[
+{n:"Single server + hash",h:"~1K redirects/s",i:"Hash the long URL (MD5 or SHA-256), keep the first 7 base62 characters, and insert. On a collision, add a salt and try again.",b:"Every create needs a read to check for a collision, and one database is a single point of failure.",y:"Simple and stateless, and the same URL always gives the same code. But a truncated hash collides more as the table fills (the birthday paradox), so every insert must check first.",
+g:{n:[["client","Client","","c",0,0],["app","App server","","s",1,0],["db","Database","Postgres","d",2,0]],e:["client<>app","app<>db"],
+s:[["client>app","Create: the client POSTs the long URL to the app server."],["app>db","The app hashes the URL, takes 7 base62 characters, checks the DB for that code (collision → add a salt, retry), then inserts."],["client>app app>db","Redirect: GET /x7Kp2aQ, and the app looks the code up in the database…"],["db>app app>client","…and answers 302 with Location: the long URL. Every redirect hits the one database."]]}},
+{n:"ID blocks + base62 + cache",best:1,h:"~10K+ redirects/s",i:"A counter service hands each app server a block of 1,000 IDs. The next ID in base62 is the code: unique by construction. Redirects go through Redis; only misses reach the database.",b:"Sequential IDs make guessable codes: scramble them first if links should stay private.",y:"The counter is touched once per 1,000 creates, so it is never a bottleneck. Redis answers ~100K reads/s per node and link popularity is skewed, so the hit rate is high and the database sees a trickle.",
+g:{n:[["client","Client","","c",0,1],["lb","Load balancer","","s",1,1],["app","App servers","stateless","s",2,1],["idg","ID blocks","counter service","s",2,0],["cache","Cache","Redis","d",3,0],["db","Database","Postgres","d",3,2]],e:["client<>lb","lb<>app","idg>app","app<>cache","app<>db"],
+s:[["client>lb lb>app","Create: POST /v1/urls goes through the load balancer to any app server."],["idg>app","Each app server holds a block of 1,000 IDs from the counter service and takes the next one; it asks for a new block only when it runs out."],["app>db","base62(ID) is the code. The app writes code → long URL to the database. No collision check is needed."],["client>lb lb>app app>cache cache>app","Redirect: GET /{code} checks Redis first. A hit, which is most of the time, gets a 302 straight away."],["app>db db>app app>cache","A miss reads the database, stores the result in Redis with a TTL, then answers 302."]]}}],
+quiz:[["Why base62-encode a counter instead of hashing the URL?",["Every ID is unique, so inserts need no collision check","Base62 is more secure than a hash","Hashes can't be stored in a database","Base62 codes are always shorter than any hash"]],["Redirects run at ~10K/s. What takes the most load off the database?",["A Redis cache in front of it, because a few links get most clicks","A bigger primary database","Switching every redirect to 301","Storing URLs in object storage"]],["You need click counts per link. Which redirect status?",["302, so every click comes back through you","301, because browsers cache it","200 with a JavaScript redirect","307 only for mobile"]],["How many 7-character base62 codes are there?",["About 3.5 trillion","About 78 billion","About 10 million","About 1 quadrillion"]]]},
+
+"rate-limiter":{
+key:"Keep one small counter per client in Redis and update it atomically with a Lua script. A token bucket allows short bursts while holding a steady average. Put the limiter in the API gateway so every service gets it, and fail open if Redis is unreachable.",
+fr:["Limit requests per API key, user or IP, with rules per route and plan","Reject over-limit calls with 429, Retry-After and X-RateLimit-* headers","Change rules without a deploy"],
+out:"billing quotas, network-level DDoS protection (the CDN or WAF's job).",
+nfr:["Adds under ~2 ms to each request","Accurate across ~100 gateway servers","A limiter failure must not take the API down","~1M requests/s across the fleet"],
+est:[["Load","1M requests/s → 1M Redis ops/s ≈ 10+ shards at ~100K ops/s each"],["Memory","10M active keys × ~100 B (tokens + timestamp) ≈ 1 GB"],["Latency","One Redis round trip in the same datacenter ≈ 0.5–1 ms"]],
+api:["allow(key, rule)  → {allowed, remaining, reset_at}      (in-process call)","HTTP 429 Too Many Requests","  Retry-After: 30","  X-RateLimit-Limit: 100   X-RateLimit-Remaining: 0","rule: {route: \"/v1/search\", key: \"api_key\", limit: 100, per: \"60s\", burst: 20}"],
+data:[["bucket:{key}","tokens (float) · last_refill_ms; TTL = time to refill fully","Redis hash, sharded by key"],["rules","route · key type · limit · window · burst · plan","Config DB, cached in every gateway"]],
+hld:"Clients → API gateway. The gateway runs the limiter before routing: one atomic script call to the Redis shard that owns the key. Allowed requests go on to services; the rest get 429. Rules are loaded from a config store and refreshed on change.",
+deep:[["Token bucket or sliding window?","Token bucket: capacity B, refill rate r; bursts up to B, average r; two numbers per key. Sliding-window log: exact, but stores every timestamp. Sliding-window counter: blends the current and previous fixed windows; nearly exact with two counters. Fixed window: simplest, but allows 2× bursts at the boundary."],["Race conditions","Two gateways reading “1 token left” and both allowing is the classic bug. Read, refill and take in one Lua script (atomic inside Redis), or use INCR, which is atomic."],["Redis is down","Fail open: allow requests, fall back to a rough per-gateway local limit, and alert. Fail closed only where abuse is worse than an outage, like login attempts."],["Hot keys and extreme scale","Let each gateway take a batch of tokens (say 10) at once and spend them locally: far fewer round trips, slightly less precise."],["Several regions","Limit per region (simple), or sync counts between regions asynchronously for an approximate global limit."]],
+wrap:["At 10×: more Redis shards; local token batches for the biggest clients","Monitor: 429 rate per key and route, Redis p99, fail-open events","Extension: tiered limits per plan, and headers that let clients back off politely"],
+ap:[
+{n:"Per-server memory counters",h:"one server",i:"Each API server counts requests per key in its own memory, in fixed one-minute windows.",b:"With N servers behind a round-robin load balancer, a client gets N× its limit; a restart wipes the counts.",y:"No network hop, so it's fast, but no server sees the whole picture.",warn:"Fixed windows also allow double bursts: 100 requests at 0:59 and 100 more at 1:00.",
+g:{n:[["client","Client","","c",0,1],["lb","Load balancer","","s",1,1],["api1","API server 1","local counter","s",2,0],["api2","API server 2","local counter","s",2,2]],e:["client>lb","lb>api1","lb>api2"],
+s:[["client>lb lb>api1","Request 1 lands on server 1; its in-memory counter for this key goes to 1."],["client>lb lb>api2","Request 2 is balanced to server 2, which keeps its own counter: also 1."],["lb>api1 lb>api2","With N servers a client effectively gets N times the limit, and a restart forgets everything."]]}},
+{n:"Central Redis token bucket",best:1,h:"~1M requests/s",i:"The gateway calls Redis with a Lua script that refills the key's tokens by elapsed time and takes one, atomically. Keys are spread across a Redis cluster by hash.",b:"One Redis round trip per request, and a single huge customer's key lands on one shard.",y:"Lua runs atomically inside Redis, so two gateways can't spend the same token. A bucket is two numbers per key, so 10M keys fit in about 1 GB.",
+g:{n:[["client","Client","","c",0,1],["gw","API gateway","limiter built in","s",1,1],["redis","Redis cluster","token buckets","d",2,0],["svc","Services","","s",3,1],["rules","Rules config","","d",2,2]],e:["client<>gw","gw<>redis","gw>svc","rules>gw"],
+s:[["client>gw","A request with API key k reaches the gateway."],["gw>redis","The gateway runs one Lua script on the shard that owns bucket:k: tokens = min(capacity, tokens + elapsed × rate), then take 1 if there is one."],["redis>gw gw>svc","A token was there: the request goes on to the service with X-RateLimit-Remaining set."],["redis>gw gw>client","The bucket was empty: 429 Too Many Requests, with Retry-After."],["rules>gw","Limits per route and plan live in a config store; each gateway caches them and refreshes on change, so new rules need no deploy."]]}}],
+quiz:[["Two gateways read “1 token left” for the same key at the same moment. How do you stop both allowing?",["Read, refill and take in one atomic Lua script in Redis","Give every bucket a bigger capacity","Retry the second request later","Cache the token count in each gateway"]],["Which algorithm lets a client burst 20 requests at once but keeps the average at 10/s?",["Token bucket with capacity 20, refilling 10 per second","Fixed window of 10 per second","Leaky bucket draining 10 per second","Sliding-window log of 10 per second"]],["Redis is unreachable. The usual choice for a public API?",["Fail open: allow requests with a rough local limit, and alert","Fail closed: reject everything","Queue every request until Redis is back","Move the counters into the main database"]],["Fixed window of 100 per minute. Worst case inside any 60-second span?",["200: 100 at 0:59 and 100 more at 1:00","100","101","150"]]]},
+
+"news-feed":{
+key:"Precompute. When someone posts, push the post ID into each follower's feed list in Redis (fan-out on write), so opening a feed is one fast read. Celebrities are the exception: their posts are pulled at read time and merged in (hybrid), so one post doesn't set off 50 million writes.",
+fr:["Publish a post (text, media links)","Follow and unfollow users","Read a home feed of followed users' posts, newest first, paginated"],
+out:"ads, comments, the ranking model itself (mentioned in the deep dives).",
+nfr:["Feed opens in under ~200 ms at p99","Eventual consistency is fine: a post may take a few seconds to appear","Availability over consistency","200M daily active users"],
+est:[["Feed reads","200M DAU × 10 opens = 2B/day ≈ 23K/s (peak ~50K/s)"],["Posts","200M × 0.5 posts/day = 100M/day ≈ 1.2K/s"],["Fan-out writes","1.2K posts/s × 200 followers ≈ 230K list inserts/s, done asynchronously"],["Feed cache","200M users × 500 IDs × 8 B ≈ 800 GB across a Redis cluster"]],
+api:["POST /v1/posts            {text, media_ids}       → {post_id}","GET  /v1/feed?cursor=<last_post_id>&limit=20  → {posts: [...], next_cursor}","POST /v1/users/{id}/follow                       → 204"],
+data:[["posts","post_id (Snowflake, sorts by time) · author_id · text · media_urls · created_at","Cassandra or DynamoDB, partitioned by author_id"],["follows","follower_id · followee_id; indexed both ways","Sharded SQL or a graph store"],["feed:{user_id}","Post IDs, newest first, capped at ~500","Redis list or sorted set"]],
+hld:"Write path: Post service → posts DB → Kafka → fan-out workers → each follower's Redis feed list. Read path: Feed service → the user's Redis list + recent posts from celebrities they follow → hydrate IDs into posts from a post cache.",
+deep:[["The celebrity problem","Above a threshold (say 100K followers) skip fan-out. At read time, fetch those accounts' recent posts and merge them in; cache them hard, since everyone reads them."],["Pagination","Use a cursor: “posts older than this post_id”. Snowflake IDs sort by time, so new posts arriving at the top never shift the page. OFFSET pagination skips or repeats."],["Ranking","Take ~500 candidates from the feed list, score them (affinity, recency, engagement) and return the top 20. Ranking happens at read time, on top of the precomputed candidates."],["Follow and unfollow","On follow, backfill a few recent posts from that account. On unfollow, filter at read time and clean the list lazily."],["Inactive users","Don't fan out to users who haven't opened the app in 30 days; build their feed on demand when they return."]],
+wrap:["At 10×: shard the feed cache by user_id; partition Kafka by author; add fan-out workers","Monitor: fan-out lag (post → visible), feed p99, cache hit rate","Trade-off to say out loud: write amplification and memory, in exchange for fast reads and seconds of staleness"],
+ap:[
+{n:"Fan-out on read (pull)",h:"small graphs",i:"On every feed open: fetch who the user follows, query each author's recent posts, merge and sort.",b:"Following 300 accounts means 300 queries per open, at 50K opens/s.",y:"Writes are cheap and nothing is precomputed, which suits a small app. Reads get slower with every account followed.",
+g:{n:[["client","Reader","","c",0,1],["api","Feed API","","s",1,1],["follows","Follow graph","","d",2,0],["posts","Posts DB","","d",2,2]],e:["client<>api","api<>follows","api<>posts"],
+s:[["client>api","A user opens their feed."],["api>follows follows>api","The API fetches the ~300 accounts they follow."],["api>posts posts>api","It queries each author's recent posts (hundreds of queries), then merges and sorts by time."],["api>client","It returns the top 20: slow, and repeated on every refresh by every user."]]}},
+{n:"Fan-out on write + hybrid",best:1,h:"~50K feed reads/s",i:"A new post goes to Kafka; fan-out workers push its ID onto every follower's feed list in Redis. Accounts with huge followings are skipped and merged in at read time.",b:"Write amplification: one post becomes N writes, and idle users' lists waste memory.",y:"Opening a feed becomes one Redis read plus a small merge: single-digit milliseconds. The heavy work happens once per post, in the background, off the user's path.",
+g:{n:[["author","Author","","c",0,0],["psvc","Post service","","s",1,0],["kafka","Queue","Kafka","q",2,0],["fanout","Fan-out workers","","s",3,0],["graph","Follow graph","","d",4,0],["posts","Posts DB","","d",1,1],["cache","Feed cache","Redis","d",3,1],["reader","Reader","","c",0,2],["fsvc","Feed service","","s",2,2]],e:["author>psvc","psvc>posts","psvc>kafka","kafka>fanout","fanout<>graph","fanout>cache","reader<>fsvc","fsvc<>cache","fsvc<>posts"],
+s:[["author>psvc psvc>posts","The author posts; the Post service stores it with a time-sortable ID."],["psvc>kafka","It publishes “post created” to Kafka and returns. The author never waits for the fan-out."],["kafka>fanout fanout>graph graph>fanout","Fan-out workers fetch the author's followers (only those active in the last 30 days)."],["fanout>cache","They push the post ID onto each follower's list in Redis, capped at ~500. Authors with over ~100K followers are skipped here."],["reader>fsvc fsvc>cache fsvc>posts","A reader opens the feed: one Redis read for their list, plus recent posts from big accounts they follow, then IDs become full posts."],["fsvc>reader","The first 20 posts go back with a cursor for the next page."]]}}],
+quiz:[["Why not fan out a celebrity's post to all 50M followers?",["It's 50M writes for one post; the queue falls behind and most followers aren't even online","Redis can't hold that many keys","Celebrities rarely post","It breaks pagination"]],["Best cursor for “load more”?",["The last post ID seen (time-sortable), so new posts don't shift the page","A page number with OFFSET","The time of the request","A random sample"]],["What does the feed cache keep per user?",["A capped list of post IDs; the posts themselves are fetched separately","Full post objects with their images","Every post ever made by followed accounts","The user's follower list"]]]},
+
+"chat-app":{
+key:"Every online device holds a WebSocket to a chat server. A session registry in Redis maps user → server, so a message is written to the database first, then pushed to whichever server holds the recipient's socket. If they're offline it waits in their inbox and a push notification goes out; the client acks every message, so nothing is lost.",
+fr:["Send and receive 1:1 messages in real time","Group chats of up to ~500 members","Sent, delivered and read receipts","Online status and last seen","Messages delivered to offline users when they reconnect"],
+out:"voice and video calls; media (upload to object storage, send a link); the details of end-to-end encryption.",
+nfr:["Under ~200 ms from send to delivery when both are online","No message is ever lost; order is kept within a chat","200M daily users, 50M connected at peak","Highly available"],
+est:[["Messages","200M DAU × 40/day = 8B/day ≈ 93K/s (peak ~200K/s)"],["Connections","50M open sockets ÷ ~50K per server ≈ 1,000 chat servers"],["Storage","8B × ~200 B ≈ 1.6 TB/day, if history is kept on the server"]],
+api:["→ send      {client_msg_id, chat_id, text}","← ack       {client_msg_id, msg_id, seq}","← message   {chat_id, msg_id, seq, sender_id, text, sent_at}","→ receipt   {msg_id, status: \"delivered\" | \"read\"}","GET /v1/chats/{id}/messages?after_seq=1042   (sync after reconnect)"],
+data:[["messages","`chat_id` (partition) · `seq` (clustering) · msg_id · sender_id · body · created_at","Cassandra: write-heavy, read by chat in order"],["chat_members","chat_id · user_id · last_read_seq","Cassandra or SQL"],["sessions","user_id → [server_id per device], heartbeat TTL","Redis"],["inbox","user_id → undelivered msg_ids","Cassandra or Redis"]],
+hld:"Devices keep WebSockets to stateless chat servers behind an L4 load balancer. Each server registers its users in Redis. A send is persisted with a per-chat sequence number, acked, then routed via pub/sub to the server that holds the recipient. Offline recipients get a push notification and sync on reconnect.",
+deep:[["Ordering","Assign a per-chat sequence number on the server (one owner per chat, or a Redis INCR per chat). Clients sort by seq and spot gaps. Never trust phone clocks."],["No loss, no duplicates","The client sends a client_msg_id and retries until acked; the server dedupes on it. At-least-once delivery plus dedupe gives effectively once."],["Groups","Small groups: fan out to each member's server. Large groups: write once and let members pull, or use one pub/sub topic per group."],["Presence","A heartbeat every ~30 s refreshes last_seen with a TTL. Push presence changes only to people who have that chat open; otherwise presence traffic outgrows messages."],["A chat server dies","Its clients reconnect with backoff and jitter, register again, and sync everything after their last seq. Nothing is lost because the write came before the ack."],["Several devices","Sessions hold a list of devices; deliver to each, and keep a read cursor per device."]],
+wrap:["At 10×: more chat servers (only sockets are state); Cassandra partitioned by chat_id","Monitor: open sockets per server, send → deliver latency, undelivered backlog, reconnect rate","Extension: end-to-end encryption (Signal protocol), so the server stores only ciphertext"],
+ap:[
+{n:"HTTP polling",h:"small apps",i:"Clients send messages with POST and ask “anything new?” every few seconds.",b:"Most polls return nothing; delivery is as slow as the poll interval; millions of idle clients hammer the API.",y:"Plain HTTP and easy to build, but cost grows with the number of users rather than the number of messages.",
+g:{n:[["alice","Alice","","c",0,0],["bob","Bob","","c",0,2],["api","API","","s",1,1],["db","Messages DB","","d",2,1]],e:["alice>api","bob<>api","api<>db"],
+s:[["alice>api api>db","Alice sends a message: an ordinary POST that saves it."],["bob>api api>db db>api api>bob","Bob's app asks “anything new?” every few seconds."],["bob>api api>bob","Almost every poll comes back empty, and the message waits up to a full interval."]]}},
+{n:"WebSockets + session registry",best:1,h:"~50M connections",i:"Persistent sockets to chat servers. A Redis registry maps each user to their server; messages are stored first, then routed by pub/sub to the recipient's server.",b:"Huge groups multiply delivery work, and a dead server causes a reconnect storm (add jitter).",y:"Servers push the moment a message exists, so latency is one hop, and idle users cost only an open socket. Writing before acking means a crash never loses a sent message.",
+g:{n:[["alice","Alice","","c",0,0],["csA","Chat server A","","s",1,0],["push","Push service","APNs / FCM","x",0,1],["sess","Sessions","Redis + pub/sub","d",1,1],["db","Messages","Cassandra","d",2,1],["bob","Bob","","c",0,2],["csB","Chat server B","","s",1,2]],e:["alice<>csA","bob<>csB","csA<>sess","sess<>csB","csA<>db","csB<>db","csA>push","push>bob"],
+s:[["alice>csA bob>csB csA>sess csB>sess","Both apps hold a WebSocket to a chat server (through an L4 load balancer); each server records user → server in Sessions."],["alice>csA csA>db","Alice sends {client_msg_id, chat_id, text}. Server A gives it the chat's next sequence number and writes it to Cassandra."],["csA>alice","Only after the write succeeds does A ack Alice: one tick, sent."],["csA>sess sess>csB csB>bob","A looks Bob up: he's on server B. A publishes to B's channel, and B pushes the message down Bob's socket."],["bob>csB csB>sess sess>csA csA>alice","Bob's app acks; the receipt is stored and flows back to Alice: two ticks, delivered."],["csA>push push>bob","Bob offline? The message waits in his inbox and a push notification goes out. On reconnect his app fetches everything after its last seq."]]}}],
+quiz:[["Bob is connected to server B, Alice to server A. How does A know where to send?",["It looks Bob up in the session registry (user → server)","It broadcasts to every server","The load balancer remembers","Bob polls server A"]],["When should the server ack “sent” to Alice?",["After the message is durably written to the database","As soon as it arrives in memory","After Bob reads it","After the push notification goes out"]],["How do you keep messages in order within a chat?",["A per-chat sequence number assigned by the server","Sort by the sender's phone clock","The order they reached the load balancer","Sort by message ID alphabetically"]],["Why does the client send a client_msg_id?",["So a retry after a lost ack doesn't create a duplicate","To encrypt the message","To pick a chat server","To order messages across chats"]]]},
+
+"ride-hailing":{
+key:"Driver locations change every few seconds, so keep them in memory in a geospatial index (Redis GEO or geohash cells), never in the main database. Matching searches nearby cells, ranks drivers by real ETA, and offers the ride to one driver at a time behind a short lock, so no driver is ever double-booked.",
+fr:["Riders see a fare estimate and request a ride","Match the rider with a nearby available driver, who accepts or declines","Live tracking of the driver on the way and during the trip","Trip states: requested → matched → picked up → completed"],
+out:"payments in depth, surge pricing models (an extension), shared rides.",
+nfr:["Find candidate drivers in under a second; match within ~10 s","Strong consistency for assignment: one driver, one ride","Location updates favour availability: a lost ping is fine","1M drivers online at peak"],
+est:[["Location writes","1M drivers × 1 ping per 4 s = 250K writes/s"],["Ping bandwidth","~50 B each → ~12.5 MB/s in"],["Ride requests","20M rides/day ≈ 230/s (peak ~1K/s)"],["Live map","1M drivers × ~100 B ≈ 100 MB: it all fits in RAM"]],
+api:["POST  /v1/rides/estimate  {pickup, dropoff}      → {fare, eta}","POST  /v1/rides           {pickup, dropoff}      → {ride_id}","POST  /v1/drivers/location {lat, lng, ts}         (every ~4 s, or over a socket)","PATCH /v1/rides/{id}      {action: accept | decline | pickup | complete}","socket ← ride status and driver position for the rider"],
+data:[["driver positions","driver_id → lat, lng, status, updated_at (TTL)","Redis GEO (GEOADD / GEOSEARCH)"],["rides","ride_id · rider_id · driver_id · status · pickup · dropoff · fare · timestamps","Postgres: transactions per ride"],["driver_lock:{id}","ride_id, expires in 10 s","Redis SET NX EX"]],
+hld:"Drivers stream pings to a stateless Location service, which overwrites positions in a Redis geo index. Ride requests go to a Matching service that queries the index, ranks by ETA, locks a driver and sends the offer over a socket. Acceptance commits in Postgres.",
+deep:[["Geohash or quadtree?","Geohash is a fixed grid where a shared prefix means a shared area; it's easy to store, and you query a cell plus its 8 neighbours. A quadtree adapts to density, which suits static places, but rebalancing it for points that move every few seconds is costly. For drivers, geohash (or H3 hexagons) in memory is simpler."],["Double-booking","Lock the driver with SET NX and a TTL before offering; on accept, run a conditional update (`UPDATE rides SET driver_id=? WHERE id=? AND status='requested'`). One open offer per driver."],["Too many pings","Ping every 4–5 s, batch over a socket, and keep only the latest point (overwrite). Send history to Kafka → cold storage for analytics."],["Distance is not ETA","Straight-line distance shortlists 10–20 drivers; a routing service computes real ETAs for those few only."],["Regions","Shard everything by city or region; each region matches independently, so one outage stays local."]],
+wrap:["At 10×: shard the geo index by city or geohash prefix; the Location service stays stateless","Monitor: time to match, share of requests with no driver, stale-position rate","Extension: surge pricing from demand vs supply per cell, computed in a stream job"],
+ap:[
+{n:"Locations in SQL",h:"one small city",i:"Drivers UPDATE their row every 4 seconds; matching runs `WHERE lat BETWEEN … AND lng BETWEEN …`.",b:"250K updates/s churn the database, and a 2-D box query can't use one B-tree index well.",y:"Familiar and consistent, but it's the wrong store for points that are overwritten constantly and searched by area.",
+g:{n:[["driver","Driver app","","c",0,0],["rider","Rider app","","c",0,2],["api","API","","s",1,1],["db","SQL database","","d",2,1]],e:["driver>api","rider<>api","api<>db"],
+s:[["driver>api api>db","Every driver UPDATEs their lat/lng row every 4 seconds: 250K writes/s at peak."],["rider>api api>db db>api","A ride request runs a lat/lng box query that one B-tree index can't narrow well."],["api>rider","Fine for one city; nationally the database is the bottleneck."]]}},
+{n:"In-memory geo index + matching",best:1,h:"250K pings/s; match in < 1 s",i:"Pings overwrite positions in a Redis geo index. A Matching service searches nearby cells, ranks by ETA, locks the best driver for 10 s and offers the ride.",b:"Hot spots (airports, stadiums) crowd one shard: split by city or finer cells.",y:"The whole live map is ~100 MB, so it lives in RAM and answers radius queries in milliseconds. The lock plus conditional update makes assignment safe without slowing location writes.",
+g:{n:[["driver","Driver app","","c",0,0],["loc","Location service","","s",1,0],["geo","Geo index","Redis GEO","d",2,0],["offer","Offer socket","","s",0,1],["match","Matching","","s",2,1],["locks","Driver locks","Redis","d",3,1],["rider","Rider app","","c",0,2],["api","Ride API","","s",1,2],["rides","Rides DB","Postgres","d",2,2]],e:["driver>loc","loc>geo","offer<>driver","match<>offer","match<>geo","match<>locks","rider<>api","api<>rides","api>match","match>rides"],
+s:[["driver>loc loc>geo","Each online driver pings every ~4 s; the Location service overwrites their point in the geo index with a short TTL, so silent drivers drop out."],["rider>api api>rides api>match","The rider requests a ride: the Ride API saves it (status requested) and hands it to Matching."],["match>geo geo>match","Matching asks for available drivers within ~2 km (widening if none) and ranks the shortlist by real ETA."],["match>locks match>offer offer>driver","It locks the best driver (SET NX, 10 s) and sends the offer."],["driver>offer offer>match match>rides","The driver accepts; Matching sets driver_id with a conditional update (only if still requested). Declined or no answer → the lock expires, next driver."],["rides>api api>rider","The rider sees the match; from here both apps stream positions for live tracking."]]}}],
+quiz:[["Why keep live driver positions in Redis rather than Postgres?",["250K overwrites a second, only the latest point matters, and it all fits in RAM","Postgres can't store coordinates","Redis is more durable","To make trips cheaper"]],["The nearest driver is just across a geohash cell border. How do you still find them?",["Search the rider's cell and its 8 neighbours","Use longer geohashes","Ignore it: it's rare","Round the coordinates"]],["How do you stop two riders getting the same driver?",["Lock the driver (SET NX with a TTL) before offering, then a conditional update on accept","Send the offer to every nearby driver","Let the driver choose","Check the cache before matching"]]]},
+
+"search-autocomplete":{
+key:"Precompute the answer. Build a trie offline from search logs where every node already stores its top 5 completions; serving is a walk of a few characters and a read, with no sorting at request time. Rebuild it daily in a batch job, and let the browser debounce and cache.",
+fr:["Return the top 5 suggestions for a prefix, ranked by popularity","Suggestions update as popularity changes (a day's lag is fine)"],
+out:"spelling correction, personalised suggestions (an extension), the search results themselves.",
+nfr:["Under ~100 ms end to end, so ~10–20 ms on the server","Highly available: suggestions failing must not break search","10M daily users"],
+est:[["Requests","10M DAU × 10 searches × ~4 requests after debouncing = 400M/day ≈ 4.6K/s (peak ~10K/s)"],["Without debouncing","~20 keystrokes per search → 2B/day ≈ 23K/s"],["Index size","Top ~10M queries with top-5 lists per node: tens of GB, a few memory nodes or replicas"]],
+api:["GET /v1/suggest?q=new%20yo&limit=5","→ 200 {suggestions: [\"new york times\", \"new york weather\", …]}","  Cache-Control: public, max-age=3600"],
+data:[["search log","query · ts · (user, locale)","Kafka → object storage"],["query counts","query · decayed count over recent days","Output of the batch job"],["trie snapshot","Serialized trie, top 5 stored at each node","S3; loaded into memory on suggest servers"]],
+hld:"Browser (debounce + cache) → CDN → suggest servers holding the trie in memory. Offline: search logs → Kafka → daily Spark job → new trie snapshot in S3 → servers swap it in atomically.",
+deep:[["Why store top-k at every node?","Without it, each request walks the whole subtree under the prefix: millions of nodes for “a”. With it, a lookup costs O(prefix length). The price is memory and rebuild time."],["Trending searches","Add a small real-time path: count the last hour in a stream job (Flink) and blend it with the batch counts when serving."],["Sharding","If the trie fits in one machine's memory, just replicate it. If not, shard by prefix range and split hot ranges further (“s” gets several shards)."],["Filtering","Drop unsafe suggestions in the build step with a blocklist, plus a serve-time filter for urgent takedowns."],["Fewer requests","Debounce ~100 ms, cache every prefix answer in the browser, and serve short prefixes from the CDN."]],
+wrap:["At 10×: more replicas; shard by prefix; let the CDN carry short prefixes","Monitor: p99 latency, cache hit rate, snapshot age, how often a suggestion is clicked","Extension: personal and location-aware suggestions blended in at serve time"],
+ap:[
+{n:"SQL LIKE 'prefix%'",h:"a few hundred QPS",i:"Every keystroke runs `SELECT query FROM queries WHERE query LIKE 'new%' ORDER BY count DESC LIMIT 5`.",b:"Short prefixes match millions of rows, all sorted on every keystroke.",y:"An index helps find the prefix range, but sorting that range by count happens per request.",
+g:{n:[["client","Browser","","c",0,0],["api","API","","s",1,0],["db","Queries table","","d",2,0]],e:["client<>api","api<>db"],
+s:[["client>api","Every keystroke sends a request: n, ne, new…"],["api>db db>api","The database finds every query starting with the prefix and sorts them by count."],["api>client","Slow for short prefixes, and repeated millions of times a day."]]}},
+{n:"Precomputed trie + batch build",best:1,h:"10K+ QPS, ms lookups",i:"A daily job builds a trie with the top 5 completions stored at every node. Suggest servers keep it in memory; the browser and CDN absorb most requests.",b:"Memory: a big trie needs sharding by prefix, and prefixes are uneven.",y:"All the sorting happens once a day, offline. A request just walks a few nodes and reads a stored list, and most never reach a server at all.",
+g:{n:[["client","Browser","debounce + cache","c",0,0],["cdn","CDN","","s",1,0],["sug","Suggest servers","trie in memory","s",2,0],["logs","Search logs","Kafka","q",0,1],["spark","Batch build","Spark, daily","s",1,1],["s3","Trie snapshots","S3","d",2,1]],e:["client<>cdn","cdn<>sug","client>logs","logs>spark","spark>s3","s3>sug"],
+s:[["client>cdn","The browser waits ~100 ms after the last keystroke, then asks for /suggest?q=new yo. Earlier prefixes are already in its cache."],["cdn>client","Popular short prefixes are cached at the CDN for an hour and never reach a server."],["cdn>sug sug>cdn cdn>client","Misses reach a suggest server: walk six trie nodes to “new yo” and read the five stored there. No sorting."],["client>logs","Each submitted search is logged to Kafka."],["logs>spark spark>s3 s3>sug","Daily, Spark counts searches (recent ones weigh more), builds a fresh trie with top 5 at each node, and saves it to S3; servers load it and swap atomically."]]}}],
+quiz:[["Why store the top 5 completions in every trie node?",["So a request walks the prefix and reads a list, with no subtree search","To save memory","So the trie can be updated live","Because tries can't sort"]],["Suggestions may be a day old. What does that allow?",["Building the trie in a batch job and swapping it in, instead of updating it on every search","Skipping the cache","Storing the trie in SQL","Dropping debouncing"]],["Simplest way to cut request volume by ~5×?",["Debounce keystrokes and cache prefix answers in the browser","Add more suggest servers","Return 50 suggestions at once","Use a bigger trie"]]]},
+
+"video-streaming":{
+key:"Never push video bytes through your app servers. Clients upload straight to object storage with pre-signed, resumable chunked uploads; workers transcode each video into several resolutions cut into short segments; viewers fetch those segments from a CDN, and the player switches quality segment by segment as bandwidth changes (adaptive bitrate).",
+fr:["Upload a video","Process it into several resolutions and formats","Watch with seeking and automatic quality switching","Title, description and view counts"],
+out:"recommendations, comments, live streaming (an extension), monetisation.",
+nfr:["Playback starts in under ~2 s, with no rebuffering on slow networks","Uploads resume after a dropped connection","Videos are stored durably, forever","Very read-heavy, and global"],
+est:[["Uploads","500K videos/day × ~500 MB ≈ 250 TB/day of raw input"],["Storage","Renditions add roughly 1–2× the raw size: plan in petabytes per year"],["Playback","10M concurrent viewers × 4 Mbps = 40 Tbps: only a CDN serves that"],["Segments","4-second segments → a 10-minute video is 150 segments per rendition"]],
+api:["POST /v1/videos            {title, size, content_type} → {video_id, upload_url, part_size}","PUT  <upload_url>?part=N   (bytes go straight to object storage)","POST /v1/videos/{id}/complete","GET  /v1/videos/{id}        → {title, status, manifest_url}","GET  https://cdn…/v/{id}/master.m3u8   → playlist of renditions"],
+data:[["videos","video_id · owner_id · title · status (uploading | processing | ready) · duration","SQL (YouTube ran sharded MySQL)"],["renditions","video_id · resolution · codec · bitrate · manifest path","SQL"],["raw files and segments","Blobs","Object storage (S3), served through the CDN"],["view counts","video_id · count","Aggregated from a stream, never one write per view"]],
+hld:"Upload API issues pre-signed URLs; bytes go to S3. An S3 event queues a transcode job; autoscaled workers encode segments and manifests into S3. Players read manifests and segments from the CDN; app servers only serve metadata.",
+deep:[["Adaptive bitrate","Each rendition is cut into 2–6 s segments with aligned boundaries, listed in an HLS or DASH manifest. The player measures throughput and buffer, and switches up or down between segments."],["Faster processing","Split the source at keyframes and transcode the pieces in parallel on many workers, as a DAG: split → encode × N → package."],["CDN strategy","Popular videos sit at the edges; the long tail is fetched on demand through an origin shield so storage isn't hammered by many edges at once."],["View counts","Never UPDATE a row per view. Send view events to Kafka, add them up per minute, and write the counts in batches."],["Resumable uploads","Multipart upload with a checksum per part; the client remembers finished parts and resumes from the next one."]],
+wrap:["At 10×: more CDN capacity and an origin shield; autoscale transcoders on queue depth","Monitor: time to first frame, rebuffer ratio, transcode backlog, CDN hit rate","Extension: live streaming (ingest over RTMP or SRT, segment in near real time)"],
+ap:[
+{n:"Upload through app servers, one MP4",h:"a hobby site",i:"The app server receives the whole file, saves it, and serves one MP4 at one quality.",b:"App servers are tied up for minutes per upload; one quality stalls on slow networks; no CDN, so the origin carries every byte.",y:"Few moving parts, but bytes travel through the most expensive machines you have.",
+g:{n:[["creator","Creator","","c",0,0],["viewer","Viewer","","c",0,1],["app","App server","","s",1,0],["disk","Storage","","d",2,0]],e:["creator>app","viewer<>app","app<>disk"],
+s:[["creator>app app>disk","A 2 GB upload streams through an app server for minutes; a dropped connection starts over."],["viewer>app app>disk disk>app app>viewer","Viewers download one MP4 at one quality from your servers: it stalls on slow networks, and your origin carries every byte."]]}},
+{n:"Pre-signed upload + transcode + CDN",best:1,h:"Tbps of playback",i:"Bytes go straight to S3; a queue feeds transcoders that write short segments in many renditions; players stream from the CDN and adapt quality per segment.",b:"Transcoding is CPU-heavy (autoscale workers on queue depth), and long-tail videos miss the CDN cache.",y:"App servers handle only small metadata calls, uploads resume chunk by chunk, and playback scales with the CDN rather than with your servers.",
+g:{n:[["creator","Creator","","c",0,0],["api","Upload API","","s",1,0],["meta","Metadata DB","","d",2,0],["raw","Raw uploads","S3","d",1,1],["queue","Job queue","","q",2,1],["work","Transcoders","autoscaled","s",3,1],["viewer","Viewer","","c",0,2],["cdn","CDN edge","","s",1,2],["segs","Segments","S3 · HLS/DASH","d",3,2]],e:["creator<>api","api>meta","creator>raw","raw>queue","queue>work","work>segs","work>meta","viewer<>cdn","cdn<>segs"],
+s:[["creator>api api>meta api>creator","The creator asks to upload: the API creates the video row (status uploading) and returns a pre-signed multipart URL."],["creator>raw","The app uploads parts straight to S3; a dropped connection resumes from the last finished part."],["raw>queue queue>work","Upload complete → S3 event → job queue. Transcoders split the file at keyframes and encode each piece into each rendition, 240p to 4K, in parallel."],["work>segs work>meta","Workers write 4-second segments and HLS/DASH manifests, then mark the video ready."],["viewer>cdn cdn>segs segs>cdn cdn>viewer","The player fetches the manifest and segments from the nearest CDN edge (misses go to S3 once), picking a bitrate per segment from measured bandwidth."]]}}],
+quiz:[["Why use pre-signed URLs for uploads?",["Clients send bytes straight to object storage, so app servers never carry multi-GB files","They encrypt the video","They make transcoding faster","They let the CDN cache uploads"]],["What lets the player switch quality mid-video?",["Each rendition is cut into short, aligned segments listed in a manifest","The CDN re-encodes on the fly","The app server picks a quality per viewer","MP4 files contain every quality"]],["How do you count views on a viral video?",["Stream view events and add them up in batches","UPDATE videos SET views = views + 1 on every view","Count CDN log lines at query time","Ask the player to send a daily total"]]]},
+
+"ticket-booking":{
+key:"Treat a seat like money: correctness first. Reserving is a conditional write in the database (available → held, with an expiry), so only one buyer can win. The hold lasts ~10 minutes while payment runs; if it lapses the seat goes back. For huge on-sales, a virtual waiting room lets people in at the rate the system can take.",
+fr:["View events and a seat map with live availability","Hold selected seats for a few minutes","Pay and confirm the booking","Search events"],
+out:"resale marketplace, dynamic pricing.",
+nfr:["Never sell a seat twice: consistency over availability on the booking path","The seat map may lag a few seconds: availability over consistency there","Survive 10M people arriving for one on-sale","Booking steps (apart from payment) in under a second"],
+est:[["Crowd","10M people arrive for 50K seats in the first minutes"],["Seat-map reads","10M × 1 refresh per 5 s ≈ 2M reads/s if unprotected → cache + waiting room"],["Hold writes","Admit ~5K people a minute → a few hundred writes/s: easy for one SQL primary"],["Data","50K seats × ~100 B ≈ 5 MB per event: small and hot"]],
+api:["GET  /v1/events/{id}/seats                      → seat map (cached, a few seconds stale)","POST /v1/holds    {event_id, seat_ids}         → {hold_id, expires_at} or 409","POST /v1/bookings {hold_id, payment_token}","     Idempotency-Key: 7f3c…                     → {booking_id, status}"],
+data:[["seats","event_id · seat_id · status (available | held | sold) · hold_id · hold_expires_at","Postgres: row-level atomic updates"],["bookings","booking_id · user_id · event_id · seat_ids · payment_id · status","Postgres"],["events","event_id · venue · starts_at · on_sale_at","Postgres + cache"]],
+hld:"Waiting room in front at on-sale. Seat maps come from a cache rebuilt from Postgres every few seconds. Holds and bookings run through a Booking service as transactions on Postgres, with the payment provider called using an idempotency key. A sweeper frees expired holds.",
+deep:[["Pessimistic or optimistic?","`SELECT … FOR UPDATE` locks rows; fine at low contention. Optimistic: a version column and `UPDATE … WHERE version=?`, retrying on conflict. A conditional `UPDATE … WHERE status='available'` is the simplest atomic check of all."],["Holds in Redis?","`SET seat:{id} hold NX EX 600` gives fast holds with automatic expiry, but the database must still enforce “sold”. Keep one source of truth for the final state."],["Payment fails or times out","The idempotency key makes retries safe. A webhook from the provider confirms; if nothing arrives before the hold lapses, ask the provider before releasing the seats."],["The waiting room","A queue service gives each person a place and a signed token; the booking API only accepts holds with a valid token. It protects the database, and it's fair."],["Bots","Rate limit per account and device, a CAPTCHA at queue entry, and ticket limits per buyer."]],
+wrap:["At 10×: partition by event_id so different events never contend; more seat-map cache replicas","Monitor: hold success rate, 409 rate, hold → purchase conversion, queue wait","Trade-off to say out loud: strong consistency for seats, eventual consistency for the map"],
+ap:[
+{n:"Check, then write",h:"until two people collide",i:"Read the seat; if it's free, write sold.",b:"Two buyers read “free” at the same moment and both buy; and with no hold, the seat can go while someone is paying.",y:"Two separate steps leave a gap between the check and the write, so another request can slip in.",
+g:{n:[["fanA","Fan A","","c",0,0],["fanB","Fan B","","c",0,2],["api","API","","s",1,1],["db","Database","","d",2,1]],e:["fanA<>api","fanB<>api","api<>db"],
+s:[["fanA>api fanB>api api>db db>api","Fan A and Fan B load seat 14C at the same moment: both reads say available."],["fanA>api fanB>api api>db","Both then write sold; the second overwrites the first. One seat, two tickets."],["api>fanA api>fanB","And with no hold, the seat can be taken while A is typing card details."]]}},
+{n:"Conditional holds + waiting room",best:1,h:"10M visitors; steady writes",i:"A waiting room admits people at a fixed rate. A hold is one conditional UPDATE with a 10-minute expiry; payment carries an idempotency key; expired holds are swept.",b:"Every buyer of one event hits the same rows: partition by event so events don't contend.",y:"The database settles every race in one statement, so exactly one buyer wins each seat. The waiting room turns a spike of millions into a steady stream the database handles easily.",
+g:{n:[["wr","Waiting room","queue + tokens","s",1,0],["pay","Payments","provider","x",3,0],["fan","Fan","","c",0,1],["book","Booking service","","s",2,1],["db","Postgres","seats, bookings","d",3,1],["cache","Seat-map cache","","d",2,2],["sweep","Expiry sweeper","","s",3,2]],e:["fan<>wr","fan<>cache","fan<>book","book<>db","book<>pay","db>cache","sweep>db"],
+s:[["fan>wr wr>fan","At on-sale time every fan joins the waiting room and gets a place in line; it admits a few thousand a minute, each with a signed token."],["fan>cache cache>fan db>cache","Admitted fans load the seat map from a cache rebuilt from the database every 2 s: millions of refreshes never touch the primary."],["fan>book book>db","The fan picks 2 seats. One statement: `UPDATE seats SET status='held', expires_at=now()+10 min WHERE seat_id IN (…) AND status='available'`. Fewer than 2 rows changed → roll back, 409, pick again."],["book>pay pay>book book>db","Checkout: charge with an idempotency key; on success mark the seats sold and insert the booking in the same transaction."],["sweep>db","Abandoned holds lapse: reads already treat expired holds as free, and a sweeper resets them every minute."]]}}],
+quiz:[["Two fans click the same seat at the same moment. What ensures only one gets it?",["A conditional UPDATE … WHERE status='available' (or a row lock), so only one write succeeds","Checking the seat-map cache first","Whichever request reaches the load balancer first","A lock in the browser"]],["Why does a hold expire?",["So seats come back when a buyer abandons or payment fails","To save database space","Because Redis requires a TTL","To speed up the seat map"]],["10M fans arrive for 50K seats. What protects the booking database?",["A virtual waiting room that admits people at a fixed rate","A bigger database instance","More app servers","Turning off the seat map"]]]},
+
+"ad-click-aggregator":{
+key:"Separate the fast path from the counting. The click service logs each click to Kafka and redirects at once; a stream processor (Flink) counts clicks per ad in 1-minute windows and writes them to an OLAP store. Kafka replay plus idempotent writes give exact totals, and a nightly batch over the raw logs settles any drift.",
+fr:["Users click ads and are redirected to the advertiser's site","Advertisers query clicks per ad over time, by the minute"],
+out:"ad serving and targeting, billing itself, fraud models (mentioned in the deep dives).",
+nfr:["The redirect is fast: nothing slow on the click path","Counts queryable within ~1 minute","No lost clicks and no double counts: billing depends on them","Peaks of 50K clicks/s; queries in under a second"],
+est:[["Clicks","1B/day ≈ 12K/s (peak ~50K/s)"],["Raw events","~200 B each → ~200 GB/day"],["Aggregates","~1M active ads × 1,440 minutes ≈ 1.4B rows/day at most; roll up to hours after a week"],["One ad, one month","30 × 1,440 ≈ 43K rows: trivial to read"]],
+api:["GET /click?ad_id=…&imp=<signed impression id>    → 302 Location: <advertiser url>","GET /v1/ads/{id}/clicks?from=…&to=…&granularity=minute","    → [{minute, clicks}, …]"],
+data:[["raw clicks","click_id · imp_id · ad_id · ts · user/device · ip","Kafka → S3 (Parquet data lake)"],["aggregates","`(ad_id, minute)` → clicks","ClickHouse, Druid or Pinot, partitioned by time"],["dedupe","recent imp_ids","Flink keyed state with a TTL"]],
+hld:"Click service → Kafka (acks=all) → Flink counts per ad per minute → upserts into ClickHouse → Query API for advertisers. Kafka is also copied to S3, where a nightly Spark job recounts and corrects.",
+deep:[["Exactly once","Kafka keeps the events. Flink checkpoints Kafka offsets together with window state. Writes to the store are upserts on (ad_id, minute), so a replay overwrites rather than adds."],["Duplicate and fake clicks","Each impression gets a signed ID when the ad is served; count at most one click per impression (dedupe on imp_id in a window). Score fraud offline."],["Late events","Watermarks allow a little lateness (say 30 s); anything later goes to a correction path or waits for the batch job."],["Hot ads","Salt the key (ad_id:0…N) across partitions, count partial sums, and add them up afterwards."],["Lambda or kappa?","Stream for freshness plus batch for truth (lambda), or replay the stream to correct (kappa). Billing usually wants the batch reconciliation."]],
+wrap:["At 10×: more Kafka partitions and Flink parallelism; roll old minutes into hours","Monitor: Kafka consumer lag, window completeness, stream vs batch difference","Extension: real-time fraud filtering before counting"],
+ap:[
+{n:"Write each click; COUNT at query time",h:"~1K clicks/s",i:"Every click is an INSERT before the redirect; dashboards run `COUNT(*) … GROUP BY minute` over the raw rows.",b:"12K+ inserts/s on one database, users waiting on them, and every query scans billions of rows.",y:"Exact and simple, but both the write path and the read path grow with total clicks.",
+g:{n:[["user","User","","c",0,0],["click","Click service","","s",1,0],["db","SQL database","","d",2,0],["adv","Advertiser","","c",3,0]],e:["user<>click","click>db","adv<>db"],
+s:[["user>click click>db click>user","Every click is an INSERT before the redirect: 12K+ writes/s on one database, and users wait for it."],["adv>db db>adv","Dashboards run COUNT(*) grouped by minute over billions of rows: seconds to minutes per query."]]}},
+{n:"Kafka + Flink windows + OLAP",best:1,h:"50K+ clicks/s; ~1 min fresh",i:"The click path only appends to Kafka. Flink counts per ad per minute and upserts into ClickHouse; a nightly batch over raw logs corrects drift.",b:"A viral ad is one hot key: salt it across partitions and sum the parts.",y:"The user's redirect never waits on counting. Advertisers read small pre-aggregated rows instead of scanning raw clicks, and Kafka's replay makes recovery exact.",
+g:{n:[["user","User","","c",0,0],["click","Click service","","s",1,0],["kafka","Kafka","","q",2,0],["flink","Flink","1-min windows","s",3,0],["olap","ClickHouse","per ad per minute","d",4,0],["lake","Raw logs","S3","d",2,1],["batch","Nightly batch","Spark","s",3,1],["query","Query API","","s",4,1],["adv","Advertiser","","c",4,2]],e:["user<>click","click>kafka","kafka>flink","flink>olap","kafka>lake","lake>batch","batch>olap","query<>olap","adv<>query"],
+s:[["user>click click>kafka click>user","Click → the Click service checks the signed impression ID, appends the event to Kafka (acks=all) and 302s the user on. No database on the click path."],["kafka>flink","Flink reads the topic (partitioned by ad_id), drops repeat impression IDs and counts clicks per ad in 1-minute windows."],["flink>olap","Each closed window becomes an upsert of (ad_id, minute, count). Checkpoints store offsets with window state, so a restart replays without double counting."],["kafka>lake lake>batch batch>olap","Kafka is also copied to S3. A nightly Spark job recounts the day from raw logs and fixes any drift: the number you bill on."],["adv>query query>olap olap>query query>adv","Dashboards read pre-aggregated rows: a month for one ad is ~43K rows, answered in milliseconds."]]}}],
+quiz:[["Why not COUNT(*) raw clicks when an advertiser opens the dashboard?",["Scanning billions of rows per query is too slow; pre-aggregate per minute instead","COUNT is inaccurate","Raw clicks are deleted after redirecting","Advertisers want hourly data only"]],["Flink crashes mid-window. How do you avoid double counting after the restart?",["Restore the checkpoint (offsets + state) and write idempotent upserts","Start reading from the newest offset","Delete the last hour of counts","Count in the click service instead"]],["One ad goes viral and its Kafka partition lags. Fix?",["Salt its key across several partitions and sum the partial counts","Drop some of its clicks","Give it a bigger database","Turn off deduplication"]]]}
+};
+
+/* ================= catalog ================= */
+const ALL=[],BY={};
+TOPICS.forEach(t=>{t.items=t.p.map(([s,title,d])=>{const p={id:ALL.length+1,slug:s,title,d,t,brief:BRIEF[s][0],focus:BRIEF[s][1],w:W[s]};ALL.push(p);BY[s]=p;return p})});
+
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const num=p=>String(p.id).padStart(2,"0");
+const pad=x=>String(x).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>iso(new Date());
+const fromISO=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,k)=>{const d=fromISO(s);d.setDate(d.getDate()+k);return iso(d)};
+const daysUntil=s=>Math.round((fromISO(s)-fromISO(today()))/864e5);
+const fmtDate=s=>fromISO(s).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+const fmtSecs=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+/* ================= storage: Claude account (db) when available, this browser otherwise ================= */
+let ST={};
+try{const o=JSON.parse(localStorage.getItem(LS)||"{}");if(o&&typeof o==="object"&&!Array.isArray(o))ST=o}catch(e){}
+let COL=null;const dirty=new Set(),timers={},chains={};
+const rec=p=>ST[p.slug]||{};
+const isDone=p=>!!rec(p).done;
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
+function put(p,obj){ST[p.slug]={...rec(p),...obj,s:p.slug};persist(p.slug)}
+function persist(slug){
+  saveLocal();
+  if(!COL){dirty.add(slug);return}
+  clearTimeout(timers[slug]);
+  timers[slug]=setTimeout(()=>{
+    const data=ST[slug]?JSON.parse(JSON.stringify(ST[slug])):null;
+    chains[slug]=(chains[slug]||Promise.resolve()).then(()=>data?COL.doc(slug).set(data):COL.doc(slug).delete()).then(()=>setSync("ok"),()=>setSync("err"));
+  },700);
+}
+function setSync(s){
+  const el=$("#syncNote");if(!el)return;
+  el.innerHTML=s==="ok"?"<b>Saved to your Claude account</b>, so your progress follows you between devices.":s==="err"?"<b>Couldn't reach your account just now.</b> Changes are kept in this browser.":"Progress saves <b>in this browser</b>. Use History → Backup to move it.";
+}
+async function connect(){
+  if(!(window.claude&&window.claude.use)){setSync("local");return}
+  try{
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user){setSync("local");return}
+    const id=await user.id();if(!id){setSync("local");return}
+    const col=db.collection("data/users/"+id);
+    let tm;const snap=await Promise.race([col.get(),new Promise((_,rej)=>{tm=setTimeout(()=>rej(new Error("timeout")),10000)})]);clearTimeout(tm);
+    const remote=new Set();
+    snap.docs.forEach(d=>{const v=d.data()||{};const s=v.s||d.id;if(!s||!BY[s])return;remote.add(s);if(!dirty.has(s))ST[s]=JSON.parse(JSON.stringify(v))});
+    COL=col;
+    const cached=snap.metadata&&snap.metadata.fromCache;
+    Object.keys(ST).forEach(s=>{if(BY[s]&&(dirty.has(s)||(!cached&&!remote.has(s))))persist(s)});
+    dirty.clear();saveLocal();setSync("ok");
+    const a=document.activeElement;if(!(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)))route(true);
+  }catch(e){setSync("local")}
+}
+
+/* ================= spaced repetition ================= */
+function dayLoad(skip){const m={};ALL.forEach(p=>{const r=rec(p);if(r.done&&r.due&&p.slug!==skip)m[r.due]=(m[r.due]||0)+1});return m}
+function pickDue(p,gap){
+  const load=dayLoad(p.slug),t=today(),span=Math.max(1,Math.round(gap*.2));let best=null,bl=1e9;
+  for(const o of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6].filter(o=>Math.abs(o)<=span)){const d=addDays(t,gap+o);if(daysUntil(d)<1)continue;const l=load[d]||0;if(l<CAP)return d;if(l<bl){bl=l;best=d}}
+  return best||addDays(t,gap);
+}
+function setDone(p,on){if(on)put(p,{done:today(),box:0,due:pickDue(p,INTERVALS[0])});else put(p,{done:null,box:0,due:null})}
+function rate(p,r,secs,date=today()){
+  const c=rec(p);let box=c.box||0;
+  if(r==="fast")box=Math.min(box+1,INTERVALS.length-1);else if(r==="fail")box=0;
+  put(p,{box,due:pickDue(p,INTERVALS[box]),log:[...(c.log||[]),{d:date,s:Math.round(secs),r}],done:c.done||date});
+}
+const dueIn=p=>rec(p).due?daysUntil(rec(p).due):Infinity;
+const byDue=(a,b)=>dueIn(a)-dueIn(b)||(rec(a).box||0)-(rec(b).box||0);
+const dueList=()=>ALL.filter(p=>isDone(p)&&dueIn(p)<=0).sort(byDue);
+const lastRes=p=>{const l=rec(p).log||[];return l.length?l[l.length-1].r:null};
+const RES={fast:"Done in time",slow:"Done, but slow",fail:"Couldn't finish"};
+function duePill(p){if(!isDone(p))return "";const d=dueIn(p);if(d<0)return `<span class="pill due">${-d}d overdue</span>`;if(d===0)return '<span class="pill due">due today</span>';return `<span class="pill soon">in ${d}d</span>`}
+function catStats(t){const sol=t.items.filter(isDone);return{solved:sol.length,total:t.items.length,due:sol.filter(p=>dueIn(p)<=0).length,weak:sol.filter(p=>lastRes(p)==="fail").length}}
+
+/* ================= router ================= */
+const S={last:null,filter:{q:"",st:"all"},rev:{t:"all",cur:null,start:null,acc:0,run:false,rated:null}};
+let tick=null;
+function route(keep){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const nav=h==="revise"?"revise":h==="history"?"history":BY[h]?"":"home";
+  $$(".top nav a").forEach(a=>a.classList.toggle("on",a.dataset.nav===nav||(nav===""&&a.dataset.nav==="home")));
+  const y=window.scrollY;
+  if(h==="revise")renderRevise();else if(h==="history")renderHistory();else if(BY[h]){S.last=h;renderProblem(BY[h])}else renderHome();
+  if(keep)window.scrollTo(0,y);
+}
+window.addEventListener("hashchange",()=>{
+  route();const h=location.hash.slice(1);
+  if(!h&&S.last){const el=$(`a[href="#${S.last}"]`);if(el){el.scrollIntoView({block:"center"});return}}
+  window.scrollTo(0,0);
+});
+
+/* ================= home ================= */
+function renderHome(){
+  const done=ALL.filter(isDone),by=d=>done.filter(p=>p.d===d).length,tot=d=>ALL.filter(p=>p.d===d).length;
+  const pct=n=>(100*n/ALL.length).toFixed(2),due=dueList(),next=ALL.filter(p=>!isDone(p)).sort((a,b)=>(b.w?1:0)-(a.w?1:0)||a.id-b.id).slice(0,3);
+  const written=ALL.filter(p=>p.w).length,logs=ALL.flatMap(p=>rec(p).log||[]),noted=ALL.filter(p=>(rec(p).notes||[]).some(x=>x&&String(x).trim())).length;
+  $("#view").innerHTML=`
+  <section class="hero">
+    <div class="card"><div>
+      <div class="label">${ALL.length} classic design problems in ${TOPICS.length} topics</div>
+      <div class="big" style="margin:10px 0 14px">${done.length}<small> / ${ALL.length} designed</small></div>
+      <div class="bar" role="img" aria-label="${by("Easy")} easy, ${by("Medium")} medium, ${by("Hard")} hard done"><i style="width:${pct(by("Easy"))}%;background:var(--easy)"></i><i style="width:${pct(by("Medium"))}%;background:var(--med-bar)"></i><i style="width:${pct(by("Hard"))}%;background:var(--hard)"></i></div>
+      <div class="split"><span><b>${by("Easy")}</b>/${tot("Easy")} Easy</span><span><b>${by("Medium")}</b>/${tot("Medium")} Medium</span><span><b>${by("Hard")}</b>/${tot("Hard")} Hard</span><span><b>${written}</b> with full write-ups</span></div></div>
+      <div class="stats"><span><b>${logs.length}</b> timed ${logs.length===1?"attempt":"attempts"}</span><span><b>${logs.length?fmtSecs(logs.reduce((s,l)=>s+l.s,0)/logs.length):"–"}</b> average time</span><span><b>${noted}</b> with your own notes</span></div>
+    </div>
+    <div class="card due-card">
+      <div><div class="label">Due for revision</div>
+      <div class="big" style="margin-top:10px">${due.length}<small> ${due.length===1?"design":"designs"}</small></div></div>
+      <div class="muted" style="font-size:15px">${done.length?"Redesign one from a blank page against the clock, running the 8 steps.":"Tick a design once you've worked through it; it joins your revision schedule."}</div>
+      <div><a class="btn primary" href="#revise">Start timed revision →</a></div>
+    </div>
+  </section>
+  ${next.length?`<section class="card next">
+    <div class="next-head"><h2>Up next</h2><span class="muted" style="font-size:14px">Written-up designs first, then the rest in topic order.</span></div>
+    <ul class="plist" style="border-top:0;padding:0">${next.map(p=>row(p)).join("")}</ul>
+  </section>`:""}
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Topics</h2><span class="muted" style="font-size:14px">Each topic is a pattern you'll reuse. Tap one to see its problems; tap a circle to mark a design done. A red border means your last attempt there failed.</span></div>
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="Find a problem…" aria-label="Find a problem" value="${esc(S.filter.q)}">
+      ${[["all","All"],["todo","To do"],["done","Done"],["due","Due"],["notes","Written up"]].map(([k,l])=>`<button class="chip" data-st="${k}" aria-pressed="${S.filter.st===k}">${l}</button>`).join("")}
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>`;
+  drawTopics();
+  $("#q").oninput=e=>{S.filter.q=e.target.value;drawTopics()};
+  $$("[data-st]").forEach(b=>b.onclick=()=>{S.filter.st=b.dataset.st;$$("[data-st]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawTopics()});
+  bindTicks($("#view"));
+}
+function row(p){
+  const on=isDone(p);
+  return `<li class="${on?"":"todo"}"><button class="tick" data-tick="${p.slug}" aria-pressed="${on}" title="${on?"Done: tap to unmark":"Mark as designed"}" aria-label="${on?"Unmark":"Mark"} ${esc(p.title)}"><i></i></button>
+  <a href="#${p.slug}" class="${S.last===p.slug?"last":""}"><span class="num">#${num(p)}</span><span class="t">${esc(p.title)}</span>
+  <span class="meta">${p.w?'<span class="pill wu">write-up</span>':""}${duePill(p)}<span class="diff ${p.d}" title="${p.d}">${p.d[0]}</span></span></a></li>`;
+}
+function matches(p){
+  const q=S.filter.q.trim().toLowerCase(),st=S.filter.st;
+  if(q&&!(p.title.toLowerCase().includes(q)||p.t.n.toLowerCase().includes(q)||p.brief.toLowerCase().includes(q)))return false;
+  if(st==="todo")return !isDone(p);if(st==="done")return isDone(p);if(st==="due")return isDone(p)&&dueIn(p)<=0;if(st==="notes")return !!p.w;return true;
+}
+function drawTopics(){
+  const box=$("#cats");if(!box)return;
+  const filtering=S.filter.q.trim()||S.filter.st!=="all";
+  const cards=TOPICS.map(t=>{
+    const items=t.items.filter(matches);if(filtering&&!items.length)return "";
+    const st=catStats(t),last=S.last&&BY[S.last]&&BY[S.last].t===t;
+    const badge=st.weak?`<span class="pill weak">${st.weak} weak</span>`:st.due?`<span class="pill due">${st.due} due</span>`:st.solved===st.total?'<span class="pill ok">all done</span>':"";
+    return `<details class="cat${st.weak?" weak":""}"${filtering||last?" open":""}>
+      <summary><div class="cat-head"><span class="chev" aria-hidden="true">▸</span><h3>${esc(t.n)}</h3>${badge}<span class="cat-count">${st.solved}/${st.total}</span></div>
+      <div class="bar" style="height:6px"><i style="width:${100*st.solved/st.total}%;background:var(--accent)"></i></div>
+      <div class="spot"><b style="color:var(--ink)">Spot it:</b> ${esc(t.spot)}</div></summary>
+      <div class="tool"><b style="color:var(--ink)">Reach for:</b> ${esc(t.tool)}</div>
+      <ul class="plist">${items.map(row).join("")}</ul></details>`;
+  }).join("");
+  box.innerHTML=cards||'<div class="empty" style="grid-column:1/-1">No problems match. Try another word or filter.</div>';
+  bindTicks(box);
+}
+function bindTicks(scope){
+  $$("[data-tick]",scope).forEach(b=>b.onclick=e=>{e.preventDefault();const p=BY[b.dataset.tick];setDone(p,!isDone(p));route(true)});
+}
+
+/* ================= diagram stepper ================= */
+let UID=0;
+const KN={c:"Client",s:"Service",d:"Data store",q:"Queue / log",x:"External"};
+function wrap(t,n){const out=[];let line="";t.split(" ").forEach(w=>{if(!line)line=w;else if((line+" "+w).length<=n)line+=" "+w;else{out.push(line);line=w}});if(line)out.push(line);return out.slice(0,3)}
+function mountDiagram(box,g){
+  const uid="dg"+(++UID),N={};
+  g.n.forEach(([id,l,sub,k,c,r])=>N[id]={id,l,sub,k,c,r});
+  const E=g.e.map(s=>{const m=/^(\w+)(<>|>)(\w+)(?:~(-?\d+))?$/.exec(s);return{a:m[1],b:m[3],bi:m[2]==="<>",k:+(m[4]||0)}});
+  const STP=g.s.map(([path,t])=>({t,h:path.split(" ").filter(Boolean).map(x=>{const [a,b]=x.split(">");return{i:E.findIndex(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)),a,b}}).filter(h=>h.i>=0)}));
+  const cols=Math.max(...g.n.map(x=>x[4]))+1,rows=Math.max(...g.n.map(x=>x[5]))+1;
+  const kinds=[...new Set(g.n.map(x=>x[3]))];
+  const sw={c:"var(--edge)",s:"var(--accent)",d:"var(--teal)",q:"var(--orange)",x:"var(--edge)"},sf={c:"var(--surface)",s:"var(--accent-soft)",d:"var(--teal-soft)",q:"var(--orange-soft)",x:"var(--surface)"};
+  box.innerHTML=`<div class="dia"><div class="fig"><svg role="img" aria-label="Architecture diagram"></svg></div>
+    <div class="legend">${kinds.map(k=>`<span><i style="border-color:${sw[k]};background:${sf[k]}${k==="x"?";border-style:dashed":""}"></i>${KN[k]}</span>`).join("")}</div>
+    <div class="flowbar"><span class="stepno"></span><button class="btn sm" data-dd="-1">← Back</button><button class="btn sm primary" data-dd="1">Next step →</button></div>
+    <ol class="flow">${STP.map((s,i)=>`<li><button type="button" data-fi="${i}">${fmt(s.t)}</button></li>`).join("")}</ol></div>`;
+  const fig=$(".fig",box),svg=$("svg",fig);let cur=0,lastW=0;
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const draw=()=>{
+    const Wd=fig.clientWidth;if(!Wd)return;lastW=Wd;
+    const pad=4,vert=(Wd-2*pad)/cols<112,C=vert?rows:cols,R=vert?cols:rows,cw=(Wd-2*pad)/C,ch=vert?92:96;
+    const nw=Math.min(168,cw-12),cpl=Math.max(6,Math.floor((nw-16)/7.6)),P={};
+    Object.values(N).forEach(n=>{
+      const lines=wrap(n.l,cpl),sub=n.sub&&n.sub.length<=Math.floor((nw-14)/7)&&lines.length<3?n.sub:"";
+      const h=16+lines.length*18+(sub?17:0)+(n.k==="d"?8:0);
+      P[n.id]={x:pad+(vert?n.r:n.c)*cw+cw/2,y:8+(vert?n.c:n.r)*ch+ch/2,w:nw,h,lines,sub};
+    });
+    fig.style.height=(R*ch+16)+"px";
+    const step=STP[cur]||{h:[]},onE=new Set(step.h.map(h=>h.i)),onN=new Set(step.h.flatMap(h=>[h.a,h.b]));
+    const clip=(p,dx,dy)=>{const t=Math.min(dx?(p.w/2+5)/Math.abs(dx):1e9,dy?(p.h/2+5)/Math.abs(dy):1e9);return[p.x+dx*t,p.y+dy*t]};
+    const geo=e=>{const A=P[e.a],B=P[e.b];let cx=(A.x+B.x)/2,cy=(A.y+B.y)/2;const L=Math.hypot(B.x-A.x,B.y-A.y)||1;if(e.k){cx+=-(B.y-A.y)/L*e.k;cy+=(B.x-A.x)/L*e.k}
+      const [x1,y1]=clip(A,cx-A.x,cy-A.y),[x2,y2]=clip(B,cx-B.x,cy-B.y),f=v=>v.toFixed(1);
+      return{d:e.k?`M${f(x1)},${f(y1)}Q${f(cx)},${f(cy)} ${f(x2)},${f(y2)}`:`M${f(x1)},${f(y1)}L${f(x2)},${f(y2)}`,r:e.k?`M${f(x2)},${f(y2)}Q${f(cx)},${f(cy)} ${f(x1)},${f(y1)}`:`M${f(x2)},${f(y2)}L${f(x1)},${f(y1)}`}};
+    let s=`<defs>${["a","b"].map(m=>`<marker id="${uid}${m}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(${m==="a"?"--edge":"--accent"})"/></marker>`).join("")}</defs>`;
+    E.forEach((e,i)=>{const on=onE.has(i),m=`url(#${uid}${on?"b":"a"})`;s+=`<path class="ed${on?" on":""}" d="${geo(e).d}" marker-end="${m}"${e.bi?` marker-start="${m}"`:""}/>`});
+    if(!reduce&&step.h.length){const n=step.h.length,T=Math.max(1.8,n*.95);
+      step.h.forEach((h,j)=>{const e=E[h.i],gm=geo(e),d=e.a===h.a?gm.d:gm.r,a=(j/n).toFixed(3),b=((j+1)/n).toFixed(3),kt=`0;${a};${b};1`;
+        s+=`<circle r="5.5" class="tok" opacity="0"><animateMotion dur="${T}s" repeatCount="indefinite" path="${d}" keyPoints="0;0;1;1" keyTimes="${kt}" calcMode="linear"/><animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" values="0;1;0;0" keyTimes="${kt}" calcMode="discrete"/></circle>`})}
+    Object.values(N).forEach(n=>{
+      const p=P[n.id],x=p.x-p.w/2,y=p.y-p.h/2,w=p.w,h=p.h,cls=`nd k-${n.k}${onN.size&&!onN.has(n.id)?" dim":""}${onN.has(n.id)?" hot":""}`;
+      let sh;
+      if(n.k==="d"){const e=7;sh=`<path class="nb" d="M${x},${y+e}A${w/2},${e} 0 0 1 ${x+w},${y+e}V${y+h-e}A${w/2},${e} 0 0 1 ${x},${y+h-e}Z"/><path class="nl" d="M${x},${y+e}A${w/2},${e} 0 0 0 ${x+w},${y+e}"/>`}
+      else if(n.k==="q")sh=`<rect class="nb" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><path class="nl" d="M${x+6},${y+5}V${y+h-5}M${x+w-6},${y+5}V${y+h-5}"/>`;
+      else sh=`<rect class="nb" x="${x}" y="${y}" width="${w}" height="${h}" rx="${n.k==="c"?14:8}"/>`;
+      const off=n.k==="d"?4:0,tot=p.lines.length*18+(p.sub?17:0),y0=p.y-tot/2+13+off;
+      const tx=p.lines.map((l,i)=>`<text x="${p.x}" y="${y0+i*18}" text-anchor="middle">${esc(l)}</text>`).join("")+(p.sub?`<text class="sub" x="${p.x}" y="${y0+p.lines.length*18}" text-anchor="middle">${esc(p.sub)}</text>`:"");
+      s+=`<g class="${cls}">${sh}${tx}</g>`;
+    });
+    svg.innerHTML=s;
+    $(".stepno",box).textContent=`Step ${cur+1} of ${STP.length}`;
+    $$("[data-fi]",box).forEach((b,i)=>{b.classList.toggle("on",i===cur);b.setAttribute("aria-current",i===cur?"step":"false")});
+    $('[data-dd="-1"]',box).disabled=cur===0;$('[data-dd="1"]',box).disabled=cur===STP.length-1;
+  };
+  const go=i=>{cur=Math.max(0,Math.min(STP.length-1,i));draw()};
+  $$("[data-fi]",box).forEach(b=>b.onclick=()=>go(+b.dataset.fi));
+  $$("[data-dd]",box).forEach(b=>b.onclick=()=>go(cur+ +b.dataset.dd));
+  const ro=new ResizeObserver(()=>{if(fig.clientWidth!==lastW)draw()});ro.observe(fig);
+  draw();
+}
+
+/* ================= problem page ================= */
+function seeded(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function stepsHTML(p){
+  const w=p.w;
+  const sec=[
+    `<ul>${w.fr.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul><p class="muted"><b style="color:var(--ink)">Out of scope:</b> ${fmt(w.out)}</p>`,
+    `<ul>${w.nfr.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`,
+    `<table class="kv"><tbody>${w.est.map(([k,v])=>`<tr><th scope="row">${fmt(k)}</th><td>${fmt(v)}</td></tr>`).join("")}</tbody></table>`,
+    `<div class="codebox"><button class="btn sm copy" data-copy>Copy</button><pre><code>${w.api.map(esc).join("\n")}</code></pre></div>`,
+    `<table class="stack"><thead><tr><th>Entity</th><th>Key fields</th><th>Store</th></tr></thead><tbody>${w.data.map(([a,b,c])=>`<tr><td data-l="Entity" class="f">${fmt(a)}</td><td data-l="Key fields">${fmt(b)}</td><td data-l="Store">${fmt(c)}</td></tr>`).join("")}</tbody></table>`,
+    `<p>${fmt(w.hld)}</p><p class="muted">Step through it request by request in <a href="#${p.slug}" data-jump="designs">Designs</a> above.</p>`,
+    `<dl class="deep">${w.deep.map(([q,a])=>`<div><dt>${fmt(q)}</dt><dd>${fmt(a)}</dd></div>`).join("")}</dl>`,
+    `<ul>${w.wrap.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`
+  ];
+  return `<div class="stepnav">${STEPS.map(([n],i)=>`<a href="#${p.slug}" data-jump="st-${i}">${i+1}. ${n}</a>`).join("")}</div>
+  <div class="md">${sec.map((h,i)=>`<section><h3 id="st-${i}"><span>${i+1}</span>${STEPS[i][0]}</h3>${h}</section>`).join("")}</div>`;
+}
+function renderProblem(p){
+  const r=rec(p),w=p.w,done=isDone(p),log=r.log||[],L=log[log.length-1];
+  const i0=w?w.ap.length-1:0;
+  const notes=Array.isArray(r.notes)?r.notes:[];
+  const t=p.t.items,ix=t.indexOf(p);
+  $("#view").innerHTML=`
+  <div class="phead"><a class="crumb" href="#"><span class="arr" aria-hidden="true">←</span>${esc(p.t.n)}</a>
+    ${done?'<button class="btn done-btn" id="markBtn" title="Tap to unmark">✓ Designed</button>':'<button class="btn primary" id="markBtn">✓ Mark as designed</button>'}</div>
+  <div class="ptitle">
+    <h1><span class="muted" style="font-family:var(--f-mono);font-weight:600;font-size:.7em">#${num(p)}</span> ${esc(p.title)}</h1>
+    <div class="row"><span class="diff ${p.d}">${p.d}</span><span class="pill soon">${esc(p.t.n)}</span>${done?'<span class="pill ok">designed</span>':'<span class="pill soon">not designed yet</span>'}${duePill(p)}${w?'<span class="pill wu">full write-up</span>':""}</div>
+    <p class="brief">${esc(p.brief)}</p>
+  </div>
+  ${w?`<div class="key"><b>Key idea</b>${fmt(w.key)}</div>`:""}
+  ${done?`<div class="card revbox">
+    <div style="flex:1;min-width:220px"><div class="label">Revision</div>
+      <div style="font-size:15px">Next review <b>${r.due?fmtDate(r.due):"—"}</b> · ${plural(log.length,"attempt")} logged${L?` · last: ${RES[L.r]} in ${fmtSecs(L.s)}`:""}</div></div>
+    <div class="row"><button class="btn" id="logOpen">Log an attempt</button><button class="btn primary" id="reviseThis">Redesign with timer</button></div>
+    <form class="logform" id="logForm" hidden>
+      <label>Date <input type="date" id="logDate" value="${today()}" max="${today()}" required></label>
+      <label>Time <span class="mmss"><input type="number" id="logMin" min="0" max="300" placeholder="40" required aria-label="Minutes"> min <input type="number" id="logSec" min="0" max="59" placeholder="0" aria-label="Seconds"> s</span></label>
+      <label>Result <select id="logRes"><option value="fast">${RES.fast}</option><option value="slow">${RES.slow}</option><option value="fail">${RES.fail}</option></select></label>
+      <button class="btn primary" type="submit">Save</button>
+    </form></div>`:""}
+  ${w?`<section class="card sec" id="designs">
+    <div class="label">Designs: simplest first, then the one that scales</div>
+    <div class="tabs" role="tablist">${w.ap.map((a,i)=>`<button class="tab" role="tab" data-ap="${i}" aria-selected="${i===i0}"><span class="n">${esc(a.n)}</span><span class="c">handles ${esc(a.h)}</span>${a.best?'<span class="star">★ the one to draw</span>':""}</button>`).join("")}</div>
+    ${w.ap.map((a,i)=>`<div class="appr" data-pane="${i}"${i===i0?"":" hidden"}>
+      <div>${fmt(a.i)}</div>
+      <div class="cx"><span class="label">Handles</span><span class="cxv">${esc(a.h)}</span><button class="ibtn" data-why="${i}" aria-expanded="false" title="Why it holds up" aria-label="Why it holds up">i</button></div>
+      <div class="why" data-whyp="${i}" hidden>${fmt(a.y)}</div>
+      ${a.warn?`<div class="warn">${fmt(a.warn)}</div>`:""}
+      <div class="weakspot"><b>Weak spot:</b> ${fmt(a.b)}</div>
+      <div class="diag" data-g="${i}"></div>
+    </div>`).join("")}
+  </section>
+  <section class="card sec"><div class="label">The 8 steps, worked through</div>${stepsHTML(p)}</section>
+  <section class="card quiz"><div class="label">Quick check</div>${w.quiz.map(([q,opts],qi)=>{const rnd=seeded(p.slug+qi),ord=opts.map((_,k)=>k).sort(()=>rnd()-.5);return `<div class="qq"><p>${qi+1}. ${fmt(q)}</p>${ord.map(k=>`<button class="opt" data-q="${qi}" data-o="${k}">${fmt(opts[k])}</button>`).join("")}</div>`}).join("")}</section>`
+  :`<section class="card sec"><div class="label">What makes it hard</div><ul class="focus">${p.focus.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    <div class="empty"><b>No write-up yet.</b><br>Design it yourself with the 8 steps below (the <b>i</b> button has the script, numbers and playbook), then mark it designed so it joins your revisions.</div></section>`}
+  <section class="card sec">
+    <div class="row" style="justify-content:space-between"><div class="label">Your notes, step by step</div><span class="saved" id="saved"></span></div>
+    <div class="notegrid">${STEPS.map(([n,hint],i)=>`<label>${i+1}. ${n}<textarea id="note-${p.slug}-${i}" data-n="${i}" rows="3" placeholder="${esc(hint)}">${esc(notes[i]||"")}</textarea></label>`).join("")}
+      <label class="full">What tripped me up<textarea id="note-${p.slug}-8" data-n="8" rows="2" placeholder="The part you'd forget next time">${esc(notes[8]||"")}</textarea></label></div>
+  </section>
+  <nav class="pnav">${ix>0?`<a class="btn" href="#${t[ix-1].slug}">← ${esc(t[ix-1].title)}</a>`:"<span></span>"}${ix<t.length-1?`<a class="btn" href="#${t[ix+1].slug}">${esc(t[ix+1].title)} →</a>`:`<a class="btn" href="#">All topics →</a>`}</nav>`;
+  const v=$("#view");
+  $("#markBtn").onclick=()=>{setDone(p,!isDone(p));route(true)};
+  if(w){
+    $$(".diag",v).forEach(d=>mountDiagram(d,w.ap[+d.dataset.g].g));
+    $$("[data-ap]",v).forEach(b=>b.onclick=()=>{$$("[data-ap]",v).forEach(x=>x.setAttribute("aria-selected",x===b));$$("[data-pane]",v).forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ap)});
+    $$("[data-why]",v).forEach(b=>b.onclick=()=>{const el=$(`[data-whyp="${b.dataset.why}"]`,v);el.hidden=!el.hidden;b.setAttribute("aria-expanded",!el.hidden)});
+    $$("[data-jump]",v).forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById(a.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth"})});
+    $$(".opt",v).forEach(b=>b.onclick=()=>{const q=b.dataset.q,right=b.dataset.o==="0";b.classList.add(right?"right":"wrong");if(!right)$(`.opt[data-q="${q}"][data-o="0"]`,v).classList.add("right")});
+    const cp=$("[data-copy]",v);if(cp)cp.onclick=async()=>{const txt=w.api.join("\n");try{await navigator.clipboard.writeText(txt);cp.textContent="Copied"}catch(e){const r2=document.createRange();r2.selectNodeContents(cp.nextElementSibling);const sel=getSelection();sel.removeAllRanges();sel.addRange(r2);cp.textContent="Selected"}setTimeout(()=>cp.textContent="Copy",1500)};
+  }
+  let st;
+  $$(".notegrid textarea",v).forEach(ta=>{
+    const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight+2,520)+"px"};grow();
+    ta.oninput=()=>{grow();const arr=[...(Array.isArray(rec(p).notes)?rec(p).notes:[])];while(arr.length<9)arr.push("");arr[+ta.dataset.n]=ta.value;put(p,{notes:arr});$("#saved").textContent="Saving…";clearTimeout(st);st=setTimeout(()=>{const s=$("#saved");if(s)s.textContent="Saved"},900)};
+  });
+  if(done){
+    $("#logOpen").onclick=()=>{const f=$("#logForm");f.hidden=!f.hidden;if(!f.hidden)$("#logMin").focus()};
+    $("#logForm").onsubmit=e=>{e.preventDefault();const secs=(+$("#logMin").value||0)*60+(+$("#logSec").value||0);rate(p,$("#logRes").value,secs,$("#logDate").value||today());route(true)};
+    $("#reviseThis").onclick=()=>{resetSession();S.rev.cur=p;S.rev.t=p.t.s;location.hash="revise"};
+  }
+}
+
+/* ================= revise ================= */
+function resetSession(){clearInterval(tick);Object.assign(S.rev,{cur:null,start:null,acc:0,run:false,rated:null})}
+const pool=t=>ALL.filter(p=>isDone(p)&&(t==="all"||p.t.s===t));
+const elapsed=()=>S.rev.acc+(S.rev.run?(Date.now()-S.rev.start)/1000:0);
+function drawTimer(){
+  const el=$("#timer");if(!el||!S.rev.cur)return;
+  const lim=LIMIT[S.rev.cur.d]*60,e=elapsed();
+  el.innerHTML=`${fmtSecs(e)}<small> / ${LIMIT[S.rev.cur.d]}:00</small>`;el.classList.toggle("over",e>lim);
+  const bar=$("#tbar");if(bar)bar.style.width=Math.min(100,100*e/lim)+"%";
+  const b=$("#tbtn");if(b)b.textContent=S.rev.run?"❚❚ Pause":e>0?"▶ Resume":"▶ Start timer";
+}
+function renderRevise(){
+  const pats=TOPICS.filter(t=>t.items.some(isDone)),cnt=s=>pool(s).filter(p=>dueIn(p)<=0).length;
+  if(S.rev.cur&&!isDone(S.rev.cur))resetSession();
+  if(S.rev.t!=="all"&&!pats.some(t=>t.s===S.rev.t))S.rev.t="all";
+  if(!S.rev.cur)S.rev.cur=pool(S.rev.t).sort(byDue)[0]||null;
+  const p=S.rev.cur;let body;
+  if(!p)body=`<div class="empty"><b>Nothing to revise yet.</b><br>Work through a design, then tap <b>✓ Mark as designed</b> on its page (or its circle in Topics). It comes back here tomorrow, then after 3, 7, 14, 30 and 60 days.<br><br><a class="btn primary" href="#">Go to topics</a></div>`;
+  else if(S.rev.rated){const r=rec(p),l=r.log[r.log.length-1];
+    body=`<div class="card sec"><div class="label">Logged</div><h2>#${num(p)} ${esc(p.title)}: ${RES[S.rev.rated]} in ${fmtSecs(l.s)}</h2>
+    <div class="muted">Next review <b style="color:var(--ink)">${fmtDate(r.due)}</b> (in ${plural(daysUntil(r.due),"day")}).</div>
+    <div class="row"><button class="btn primary" id="nextP">Next design →</button><a class="btn" href="#${p.slug}">Compare with the write-up</a></div></div>`}
+  else{const d=dueIn(p);
+    body=`<div class="session">
+      <div class="card sec">
+        <div class="label">${esc(p.t.n)} · ${d<0?`${-d} days overdue`:d===0?"due today":`not due for ${plural(d,"day")}`}</div>
+        <h2 style="font-size:26px">#${num(p)} ${esc(p.title)} <span class="diff ${p.d}">${p.d}</span></h2>
+        <p style="margin:0">${esc(p.brief)}</p>
+        <div><div id="timer" class="timer"></div><div class="tbar" style="margin-top:10px"><i id="tbar" style="width:0"></i></div>
+        <div class="muted" style="font-size:14px;margin-top:6px">${LIMIT[p.d]}-minute target for ${p.d}. Sketch on paper or a whiteboard; don't open your notes until you've rated yourself.</div></div>
+        <div class="row"><button class="btn primary" id="tbtn">▶ Start timer</button><button class="btn" id="skip">Skip this one</button><a class="btn" href="https://excalidraw.com" target="_blank" rel="noopener">Open a whiteboard ↗</a></div>
+        <div><div class="label" style="margin-bottom:8px">How did it go?</div>
+        <div class="rate"><button class="r-fast" data-rate="fast"><b>${RES.fast}</b><span>Next gap gets longer</span></button><button class="r-slow" data-rate="slow"><b>${RES.slow}</b><span>Same gap again</span></button><button class="r-fail" data-rate="fail"><b>${RES.fail}</b><span>Back tomorrow</span></button></div></div>
+        <form class="logform" id="revLog"><div class="label" style="flex-basis:100%">Didn't use the timer? Log your time</div>
+          <label>Time <span class="mmss"><input type="number" id="rlMin" min="0" max="300" placeholder="40" required aria-label="Minutes"> min <input type="number" id="rlSec" min="0" max="59" placeholder="0" aria-label="Seconds"> s</span></label>
+          <label>Result <select id="rlRes"><option value="fast">${RES.fast}</option><option value="slow">${RES.slow}</option><option value="fail">${RES.fail}</option></select></label>
+          <button class="btn primary" type="submit">Log</button></form>
+      </div>
+      <div class="card sec"><div class="label">Run the 8 steps out loud</div>
+        <ul class="checklist">${STEPS.map(([n,h],i)=>`<li><label><input type="checkbox" id="ck-${i}"><span><b>${i+1}. ${n}</b><span class="prompt">${esc(h)}</span></span></label></li>`).join("")}</ul>
+        <div><div class="label" style="margin-bottom:4px">Be sure to cover</div><ul class="focus">${p.focus.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>
+        <p class="muted" style="font-size:14px;margin:0">Stuck? The <b>i</b> button at the top has the numbers and the scaling playbook.</p>
+      </div></div>`}
+  $("#view").innerHTML=`
+    <div><h1>Timed revision</h1><p class="muted" style="margin:8px 0 0;max-width:70ch">Pick a topic. You get its most overdue design with only the prompt showing. Design it from scratch against the clock, then rate yourself honestly.</p></div>
+    <div class="chips">${[{s:"all",n:"Most overdue anywhere"},...pats].map(t=>{const n=cnt(t.s);return `<button class="chip" data-pat="${t.s}" aria-pressed="${S.rev.t===t.s}">${esc(t.n)}<span class="c${n?"":" z"}">${n}</span></button>`}).join("")}</div>
+    ${body}
+    <div class="card"><div class="label" style="margin-bottom:6px">How the schedule works</div>
+      <div class="muted" style="font-size:15px">Each design waits ${INTERVALS.join(" → ")} days between reviews. Done in time moves it one step longer, slow keeps the same gap, and couldn't-finish brings it back tomorrow. No more than ${CAP} reviews land on one day: dates shift a little to the quietest nearby day. A topic turns red on the home page when its last attempt failed.</div></div>`;
+  $$("[data-pat]").forEach(b=>b.onclick=()=>{S.rev.t=b.dataset.pat;resetSession();renderRevise()});
+  const tb=$("#tbtn");if(tb)tb.onclick=()=>{if(S.rev.run){S.rev.acc=elapsed();S.rev.run=false;clearInterval(tick)}else{S.rev.start=Date.now();S.rev.run=true;clearInterval(tick);tick=setInterval(drawTimer,500)}drawTimer()};
+  const sk=$("#skip");if(sk)sk.onclick=()=>{const list=pool(S.rev.t).sort(byDue),nx=list[(list.indexOf(S.rev.cur)+1)%list.length];resetSession();S.rev.cur=nx;renderRevise()};
+  $$("[data-rate]").forEach(b=>b.onclick=()=>{const secs=elapsed();clearInterval(tick);S.rev.run=false;rate(S.rev.cur,b.dataset.rate,secs);S.rev.rated=b.dataset.rate;renderRevise()});
+  const rl=$("#revLog");
+  if(rl){const lim=LIMIT[p.d]*60,guess=()=>{const t=(+$("#rlMin").value||0)*60+(+$("#rlSec").value||0);if($("#rlRes").value!=="fail")$("#rlRes").value=t<=lim?"fast":"slow"};
+    $("#rlMin").oninput=guess;$("#rlSec").oninput=guess;
+    rl.onsubmit=e=>{e.preventDefault();const secs=(+$("#rlMin").value||0)*60+(+$("#rlSec").value||0);clearInterval(tick);S.rev.run=false;rate(S.rev.cur,$("#rlRes").value,secs);S.rev.rated=$("#rlRes").value;renderRevise()}}
+  const np=$("#nextP");if(np)np.onclick=()=>{resetSession();renderRevise()};
+  if(S.rev.run){clearInterval(tick);tick=setInterval(drawTimer,500)}
+  drawTimer();
+}
+
+/* ================= history ================= */
+function renderHistory(){
+  const rows=[];ALL.forEach(p=>(rec(p).log||[]).forEach(l=>rows.push({p,...l})));
+  rows.sort((a,b)=>b.d.localeCompare(a.d));
+  const per=TOPICS.map(t=>{const r=rows.filter(x=>x.p.t===t);return r.length?{t,n:r.length,avg:r.reduce((s,x)=>s+x.s,0)/r.length,fails:r.filter(x=>x.r==="fail").length}:null}).filter(Boolean);
+  const json=JSON.stringify({app:"system-design-journal",v:1,items:ST},null,1);
+  $("#view").innerHTML=`
+    <div><h1>History</h1><p class="muted" style="margin:8px 0 0">Every timed attempt. Watch your times come down.</p></div>
+    ${per.length?`<div class="card"><div class="label" style="margin-bottom:8px">By topic</div><div class="scroll"><table class="log">
+      <thead><tr><th>Topic</th><th class="n">Attempts</th><th class="n">Avg time</th><th class="n">Couldn't</th></tr></thead>
+      <tbody>${per.map(x=>`<tr><td>${esc(x.t.n)}</td><td class="n">${x.n}</td><td class="n">${fmtSecs(x.avg)}</td><td class="n">${x.fails}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+    <div class="card"><div class="label" style="margin-bottom:8px">All attempts</div>
+      ${rows.length?`<div class="scroll"><table class="log"><thead><tr><th>Date</th><th>Design</th><th class="n">Time</th><th>Result</th></tr></thead><tbody>
+      ${rows.map(x=>`<tr><td>${fmtDate(x.d)}</td><td><a href="#${x.p.slug}">#${num(x.p)} ${esc(x.p.title)}</a></td><td class="n">${fmtSecs(x.s)}</td><td>${RES[x.r]||""}</td></tr>`).join("")}
+      </tbody></table></div>`:`<div class="empty">No attempts yet. <a href="#revise">Start a timed revision</a>.</div>`}</div>
+    <div class="card sec">
+      <div class="label">Backup</div>
+      <div class="muted" style="font-size:15px">Everything you've ticked, logged and written. Copy it to keep a backup or move it to a copy of this journal hosted elsewhere; paste JSON here and press Import to load it.</div>
+      <textarea class="io" id="io" spellcheck="false" aria-label="Progress as JSON">${esc(json)}</textarea>
+      <div class="row"><button class="btn primary" id="cp">Copy</button><button class="btn" id="im">Import pasted JSON</button><span id="iomsg" class="muted" style="font-size:14px"></span></div>
+    </div>`;
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#io").value);$("#iomsg").textContent="Copied."}catch(e){$("#io").select();$("#iomsg").textContent="Selected. Press Ctrl/Cmd + C."}};
+  $("#im").onclick=()=>{
+    try{const o=JSON.parse($("#io").value),items=o&&o.items;if(!items||typeof items!=="object"||Array.isArray(items))throw 0;
+      let n=0;Object.keys(items).forEach(s=>{const v=items[s];if(BY[s]&&v&&typeof v==="object"){ST[s]={...v,s};persist(s);n++}});
+      renderHistory();$("#iomsg").textContent=`Imported ${plural(n,"design")}.`}
+    catch(e){$("#iomsg").textContent="That isn't a backup from this journal. Copy it again from the other copy."}
+  };
+}
+
+/* ================= toolkit dialog ================= */
+const dlg=$("#info");
+$("#infoBtn").onclick=()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")};
+$("#infoClose").onclick=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute("open")};
+dlg.addEventListener("click",e=>{if(e.target===dlg&&dlg.close)dlg.close()});
+$$("[data-itab]").forEach(b=>b.onclick=()=>{$$("[data-itab]").forEach(x=>x.setAttribute("aria-pressed",x===b));$$("[data-ipane]").forEach(pn=>pn.hidden=pn.dataset.ipane!==b.dataset.itab)});
+
+setSync("local");
+route();
+connect();
+}
+</script>
+</body>
+</html>
